@@ -85,7 +85,6 @@ async function registrar(datos) {
     };
 }
 
-// ============== REVISAR =================
 // Hash de relleno: cuando no hay un hash de verdad que comparar se compara igualmente contra
 // este, para que todas las respuestas tarden lo mismo y no se pueda adivinar por el tiempo
 // qué correos están registrados.

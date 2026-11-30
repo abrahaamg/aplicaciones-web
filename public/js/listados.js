@@ -59,9 +59,9 @@ function crearTarjetaAula(aula) {
     const datos = crearElementoListado('dl', 'row small mb-2', '');
     [
         ['Edificio', aula.edificio],
-        ['Planta', aula.planta || '—'],
+        ['Planta', aula.planta || 'Sin datos'],
         ['Capacidad', aula.capacidad + ' personas'],
-        ['Equipamiento', aula.equipamiento || '—']
+        ['Equipamiento', aula.equipamiento || 'Sin datos']
     ].forEach(function ([nombre, valor]) {
         datos.appendChild(crearElementoListado('dt', 'col-5', nombre));
         datos.appendChild(crearElementoListado('dd', 'col-7 mb-1', valor));

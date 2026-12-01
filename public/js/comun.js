@@ -130,6 +130,84 @@ function mostrarAlerta(mensaje, tipo = 'danger') {
     }
 }
 
+// Pide confirmación con una ventana modal de Bootstrap antes de hacer algo.
+// Devuelve una promesa: true si se pulsa el botón de confirmar y false si se cierra o se cancela.
+// tipo es el color del botón: 'primary' (por defecto), 'danger', 'warning'...
+//     if (await confirmar({ titulo: 'Borrar curso', mensaje: '¿Seguro?', textoBoton: 'Borrar', tipo: 'danger' })) { ... }
+function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }) {
+    let modal = document.getElementById('modal-confirmar');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = 'modal-confirmar';
+        modal.tabIndex = -1;
+        modal.setAttribute('aria-labelledby', 'titulo-modal-confirmar');
+        modal.setAttribute('aria-hidden', 'true');
+
+        const dialogo = document.createElement('div');
+        dialogo.className = 'modal-dialog';
+        const contenido = document.createElement('div');
+        contenido.className = 'modal-content';
+
+        const cabecera = document.createElement('div');
+        cabecera.className = 'modal-header';
+        const tituloModal = document.createElement('h2');
+        tituloModal.className = 'modal-title h5';
+        tituloModal.id = 'titulo-modal-confirmar';
+        const cerrar = document.createElement('button');
+        cerrar.type = 'button';
+        cerrar.className = 'btn-close';
+        cerrar.setAttribute('data-bs-dismiss', 'modal');
+        cerrar.setAttribute('aria-label', 'Cerrar');
+        cabecera.append(tituloModal, cerrar);
+
+        const cuerpo = document.createElement('div');
+        cuerpo.className = 'modal-body';
+        cuerpo.append(document.createElement('p'));
+
+        const pie = document.createElement('div');
+        pie.className = 'modal-footer';
+        const cancelar = document.createElement('button');
+        cancelar.type = 'button';
+        cancelar.className = 'btn btn-secondary';
+        cancelar.setAttribute('data-bs-dismiss', 'modal');
+        cancelar.textContent = 'Cancelar';
+        const aceptar = document.createElement('button');
+        aceptar.type = 'button';
+        aceptar.id = 'boton-modal-confirmar';
+        pie.append(cancelar, aceptar);
+
+        contenido.append(cabecera, cuerpo, pie);
+        dialogo.append(contenido);
+        modal.append(dialogo);
+        document.body.append(modal);
+    }
+
+    modal.querySelector('.modal-title').textContent = titulo;
+    modal.querySelector('.modal-body p').textContent = mensaje;
+    const boton = modal.querySelector('#boton-modal-confirmar');
+    boton.className = 'btn btn-' + tipo;
+    boton.textContent = textoBoton;
+
+    return new Promise(function (resolve) {
+        const ventana = bootstrap.Modal.getOrCreateInstance(modal);
+        let confirmado = false;
+
+        function alPulsar() {
+            confirmado = true;
+            ventana.hide();
+        }
+        boton.addEventListener('click', alPulsar);
+        // Se contesta cuando ya se ha cerrado del todo, para poder abrir otra justo después
+        modal.addEventListener('hidden.bs.modal', function () {
+            boton.removeEventListener('click', alPulsar);
+            resolve(confirmado);
+        }, { once: true });
+
+        ventana.show();
+    });
+}
+
 // Pide datos a la API del servidor. Todas las páginas usan esta función en vez de su propio fetch.
 // Manda y recibe JSON. Devuelve lo que conteste el servidor (null si no contesta nada).
 // Si algo falla, enseña el mensaje con mostrarAlerta y lanza el error, para que la página

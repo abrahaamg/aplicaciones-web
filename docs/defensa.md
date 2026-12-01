@@ -14,7 +14,7 @@ El profe elige a uno de los dos al azar, así que los dos tenemos que saber cont
 ## Estructura y navegación
 
 **¿Qué páginas tenéis y cómo se llega a ellas?**
-Nueve: inicio, cursos, detalle del curso, docentes, aulas, mis matrículas, perfil, accesibilidad y administración. Las ocho primeras salen en el menú. El detalle (`curso.html`) no tiene enlace propio en el menú: se llega desde Cursos con el botón "Ver detalle". Es como el índice de un libro: salen los capítulos, no cada página de dentro.
+Ocho: inicio, cursos, detalle del curso, docentes, aulas, mis matrículas, perfil y administración. Todas menos el detalle salen en el menú. La accesibilidad no es una página: es un panel (modal) que se abre desde el menú en cualquier página, para cambiar el tema o la letra sin perder lo que estabas viendo. El detalle (`curso.html`) no tiene enlace propio en el menú: se llega desde Cursos con el botón "Ver detalle". Es como el índice de un libro: salen los capítulos, no cada página de dentro.
 
 **¿Cómo se vuelve al inicio?**
 Con el logo o con "Inicio" en el menú, y también con el primer nivel de las migas de pan.

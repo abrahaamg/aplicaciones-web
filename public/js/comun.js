@@ -78,23 +78,73 @@ async function sincronizarSesion() {
     }
 }
 
-// Lee las preferencias de accesibilidad guardadas y las aplica a <html>
-function aplicarPreferencias() {
-    let preferencias = {};
+// ===== Preferencias de accesibilidad =====
+// Se guardan en localStorage (el esquema del profe no tiene tabla para esto), por ejemplo
+// { "tema": "oscuro", "fuente": "grande", "contraste": true, "enlaces": false }.
+// Se cambian en el panel de accesibilidad (modal del menú) y se aplican en todas las páginas con clases en <html>.
+
+const PREFERENCIAS_POR_DEFECTO = { tema: 'claro', fuente: 'normal', contraste: false, enlaces: false };
+const VALORES_PREFERENCIAS = {
+    tema: ['claro', 'oscuro', 'sistema'],
+    fuente: ['normal', 'grande', 'muy-grande']
+};
+
+// El modo oscuro del sistema (Mac, Windows, móvil), para el tema "Como el sistema"
+const SISTEMA_OSCURO = window.matchMedia('(prefers-color-scheme: dark)');
+
+// Devuelve las preferencias guardadas. Lo que falte o tenga un valor raro se queda por defecto.
+function leerPreferencias() {
+    let guardadas = {};
     try {
-        preferencias = JSON.parse(localStorage.getItem(CLAVE_PREFERENCIAS)) || {};
+        guardadas = JSON.parse(localStorage.getItem(CLAVE_PREFERENCIAS)) || {};
     } catch {
         // Si lo guardado está roto o el navegador no deja leerlo, se quedan las de por defecto
     }
 
+    const preferencias = { ...PREFERENCIAS_POR_DEFECTO };
+    if (VALORES_PREFERENCIAS.tema.includes(guardadas.tema)) preferencias.tema = guardadas.tema;
+    if (VALORES_PREFERENCIAS.fuente.includes(guardadas.fuente)) preferencias.fuente = guardadas.fuente;
+    if (typeof guardadas.contraste === 'boolean') preferencias.contraste = guardadas.contraste;
+    if (typeof guardadas.enlaces === 'boolean') preferencias.enlaces = guardadas.enlaces;
+    return preferencias;
+}
+
+// Guarda las preferencias. Devuelve false si el navegador no deja (modo privado, por ejemplo).
+function guardarPreferencias(preferencias) {
+    try {
+        localStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify(preferencias));
+        return true;
+    } catch (error) {
+        console.error('No se pudieron guardar las preferencias', error);
+        return false;
+    }
+}
+
+// Pone en <html> las clases de las preferencias. Sin parámetro aplica las guardadas.
+function aplicarPreferencias(preferencias = leerPreferencias()) {
+    const oscuro = preferencias.tema === 'oscuro' || (preferencias.tema === 'sistema' && SISTEMA_OSCURO.matches);
+
     const html = document.documentElement;
-    html.classList.toggle('tema-oscuro', preferencias.tema === 'oscuro');
-    html.classList.toggle('alto-contraste', preferencias.contraste === true);
+    html.classList.toggle('tema-oscuro', oscuro);
+    html.classList.toggle('alto-contraste', preferencias.contraste);
     html.classList.toggle('fuente-grande', preferencias.fuente === 'grande');
     html.classList.toggle('fuente-muy-grande', preferencias.fuente === 'muy-grande');
+    html.classList.toggle('resaltar-enlaces', preferencias.enlaces);
 }
 
 aplicarPreferencias();
+
+// Si cambia el modo del sistema con la página abierta, el tema "Como el sistema" lo sigue
+SISTEMA_OSCURO.addEventListener('change', function () {
+    aplicarPreferencias();
+});
+
+// Si se cambian en otra pestaña, esta también se actualiza
+window.addEventListener('storage', function (event) {
+    if (event.key === CLAVE_PREFERENCIAS || event.key === null) {
+        aplicarPreferencias();
+    }
+});
 
 // Enseña un aviso de Bootstrap flotando sobre la página, arriba y centrado,
 // para verlo aunque se haya bajado con el scroll. No oscurece el resto.

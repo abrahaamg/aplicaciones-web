@@ -74,6 +74,52 @@ function prepararCerrarSesion() {
     });
 }
 
+// Panel de accesibilidad (el modal de navbar.html): cada cambio se aplica al momento y se guarda.
+// Leer, guardar y aplicar las preferencias está en comun.js.
+function prepararPanelAccesibilidad() {
+    const formulario = document.getElementById('formulario-accesibilidad');
+    if (!formulario) return;
+    const estado = document.getElementById('estado-preferencias');
+
+    function pintar(preferencias) {
+        formulario.elements.tema.value = preferencias.tema;
+        formulario.elements.fuente.value = preferencias.fuente;
+        formulario.elements.contraste.checked = preferencias.contraste;
+        formulario.elements.enlaces.checked = preferencias.enlaces;
+    }
+
+    // Se aplican aunque no se puedan guardar: así al menos valen para esta página
+    function cambiar(preferencias, mensaje) {
+        aplicarPreferencias(preferencias);
+        if (guardarPreferencias(preferencias)) {
+            estado.textContent = mensaje;
+        } else {
+            estado.textContent = '';
+            mostrarAlerta('El navegador no deja guardar las preferencias: se perderán al cambiar de página.', 'warning');
+        }
+    }
+
+    formulario.addEventListener('change', function () {
+        cambiar({
+            tema: formulario.elements.tema.value,
+            fuente: formulario.elements.fuente.value,
+            contraste: formulario.elements.contraste.checked,
+            enlaces: formulario.elements.enlaces.checked
+        }, 'Cambios guardados.');
+    });
+
+    document.getElementById('restablecer-preferencias').addEventListener('click', function () {
+        pintar(PREFERENCIAS_POR_DEFECTO);
+        cambiar({ ...PREFERENCIAS_POR_DEFECTO }, 'Se han restablecido las preferencias por defecto.');
+    });
+
+    // Cada vez que se abre enseña lo guardado (puede haber cambiado en otra pestaña) y sin el último aviso
+    document.getElementById('modal-accesibilidad').addEventListener('show.bs.modal', function () {
+        pintar(leerPreferencias());
+        estado.textContent = '';
+    });
+}
+
 // Modo desarrollo: se enciende con ?dev=1 en la dirección y se apaga con ?dev=0.
 // Mientras está encendido, cada página carga js/dev.js con atajos para probar.
 function cargarModoDev() {
@@ -96,6 +142,7 @@ cargarComponente('navbar', 'components/navbar.html').then(async function (cargad
     marcarPaginaActual();
     mostrarEnlacesDeSesion();
     prepararCerrarSesion();
+    prepararPanelAccesibilidad();
     await sincronizarSesion();
     mostrarEnlacesDeSesion();
 });

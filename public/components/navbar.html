@@ -15,7 +15,11 @@
                     <li class="nav-item"><a class="nav-link" href="docentes.html">Docentes</a></li>
                     <li class="nav-item"><a class="nav-link" href="aulas.html">Aulas</a></li>
                     <li class="nav-item d-none" data-requiere-sesion><a class="nav-link" href="mis-matriculas.html">Mis matrículas</a></li>
-                    <li class="nav-item"><a class="nav-link" href="accesibilidad.html">Accesibilidad</a></li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link boton-menu" data-bs-toggle="modal" data-bs-target="#modal-accesibilidad">
+                            <i class="bi bi-universal-access-circle me-1" aria-hidden="true"></i>Accesibilidad
+                        </button>
+                    </li>
                     <li class="nav-item d-none" data-requiere-admin><a class="nav-link" href="admin.html">Administración</a></li>
                     <li class="nav-item" data-sin-sesion><a class="nav-link btn-especial btn-registro" href="registro.html">Registrarse</a></li>
                 </ul>
@@ -41,3 +45,73 @@
         </div>
     </nav>
 </header>
+
+<!-- Panel de accesibilidad: se abre desde el menú en cualquier página. Lo prepara js/components.js -->
+<div class="modal fade" id="modal-accesibilidad" tabindex="-1" aria-labelledby="titulo-modal-accesibilidad" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="titulo-modal-accesibilidad">
+                    <i class="bi bi-universal-access-circle me-2" aria-hidden="true"></i>Accesibilidad
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted">Los cambios se ven al momento y se guardan en este navegador para todas las páginas.</p>
+
+                <form id="formulario-accesibilidad">
+                    <fieldset class="mb-4">
+                        <legend class="h6">Tema</legend>
+                        <div class="opciones-accesibilidad">
+                            <input type="radio" class="btn-check" name="tema" id="tema-claro" value="claro">
+                            <label class="btn btn-opcion" for="tema-claro"><i class="bi bi-sun d-block fs-4" aria-hidden="true"></i>Claro</label>
+
+                            <input type="radio" class="btn-check" name="tema" id="tema-oscuro" value="oscuro">
+                            <label class="btn btn-opcion" for="tema-oscuro"><i class="bi bi-moon d-block fs-4" aria-hidden="true"></i>Oscuro</label>
+
+                            <input type="radio" class="btn-check" name="tema" id="tema-sistema" value="sistema" aria-describedby="ayuda-tema-sistema">
+                            <label class="btn btn-opcion" for="tema-sistema"><i class="bi bi-circle-half d-block fs-4" aria-hidden="true"></i>Sistema</label>
+                        </div>
+                        <div id="ayuda-tema-sistema" class="form-text">"Sistema" sigue el modo claro u oscuro del ordenador o el móvil.</div>
+                    </fieldset>
+
+                    <fieldset class="mb-4">
+                        <legend class="h6">Tamaño de letra</legend>
+                        <div class="opciones-accesibilidad">
+                            <input type="radio" class="btn-check" name="fuente" id="fuente-normal" value="normal">
+                            <label class="btn btn-opcion" for="fuente-normal"><span class="muestra-letra d-block" aria-hidden="true">A</span>Normal</label>
+
+                            <input type="radio" class="btn-check" name="fuente" id="fuente-grande" value="grande">
+                            <label class="btn btn-opcion" for="fuente-grande"><span class="muestra-letra d-block fs-4" aria-hidden="true">A</span>Grande</label>
+
+                            <input type="radio" class="btn-check" name="fuente" id="fuente-muy-grande" value="muy-grande">
+                            <label class="btn btn-opcion" for="fuente-muy-grande"><span class="muestra-letra d-block fs-3" aria-hidden="true">A</span>Muy grande</label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend class="h6">Lectura</legend>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="contraste" name="contraste" aria-describedby="ayuda-contraste">
+                            <label class="form-check-label" for="contraste">Alto contraste</label>
+                            <div id="ayuda-contraste" class="form-text">Blanco sobre negro y enlaces en amarillo. Manda sobre el tema.</div>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="enlaces" name="enlaces" aria-describedby="ayuda-enlaces">
+                            <label class="form-check-label" for="enlaces">Resaltar enlaces</label>
+                            <div id="ayuda-enlaces" class="form-text">Los subraya y los pone en negrita.</div>
+                        </div>
+                    </fieldset>
+                </form>
+                <!-- Avisa al lector de pantalla de cada cambio guardado -->
+                <p id="estado-preferencias" class="form-text mb-0 mt-3" role="status" aria-live="polite"></p>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-outline-secondary" id="restablecer-preferencias">
+                    <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Restablecer
+                </button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Listo</button>
+            </div>
+        </div>
+    </div>
+</div>

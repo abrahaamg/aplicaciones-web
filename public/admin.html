@@ -96,7 +96,7 @@
             <label for="fecha-fin" class="form-label">Fecha de fin <span class="text-danger" aria-hidden="true">*</span></label>
             <input type="date" class="form-control" id="fecha-fin" required />
             <div class="invalid-feedback">
-              La fecha de fin debe ser posterior a la de inicio.
+              La fecha de fin no puede ser anterior a la de inicio.
             </div>
           </div>
 
@@ -109,19 +109,20 @@
               type="number"
               class="form-control"
               id="plazas"
-              min="1" max="200"
+              min="1"
               required
             />
+            <!-- admin.js pone aquí qué falla: menos de 1, más que la capacidad del aula... -->
             <div class="invalid-feedback">
-              Introduce un número entero de plazas entre 1 y 200.
+              Introduce un número entero de plazas mayor que 0.
             </div>
           </div>
 
           <div class="mb-3">
             <label for="imagen" class="form-label">Imagen (ruta)</label>
-            <input type="text" class="form-control" id="imagen" placeholder="Ej.: img/curso.jpg" />
+            <input type="text" class="form-control" id="imagen" placeholder="Ej.: img/cursos/curso01.png" />
             <div class="invalid-feedback">
-              Pon la ruta de una imagen dentro de la web (.jpg, .png, .webp o .svg), por ejemplo img/curso.jpg.
+              Pon la ruta de una imagen de img/cursos/ (.png, .jpg o .webp), por ejemplo img/cursos/curso01.png.
             </div>
           </div>
 
@@ -149,25 +150,6 @@
           <!-- Los cursos se cargarán desde admin.js -->
         </div>
       </section>
-
-      <!-- Confirmación antes de borrar un curso -->
-      <div class="modal fade" id="modal-borrar" tabindex="-1" aria-labelledby="titulo-modal-borrar" aria-hidden="true">
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h2 class="modal-title h5" id="titulo-modal-borrar">Borrar curso</h2>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">
-              <p>¿Seguro que quieres borrar el curso <strong id="nombre-curso-borrar"></strong>? No se puede deshacer.</p>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-              <button type="button" class="btn btn-danger" id="confirmar-borrar">Borrar</button>
-            </div>
-          </div>
-        </div>
-      </div>
     </main>
 
     <div id="footer"></div>

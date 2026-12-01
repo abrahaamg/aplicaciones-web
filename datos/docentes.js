@@ -18,4 +18,12 @@ async function listarCursosDeDocentes() {
     );
 }
 
-module.exports = { listar, listarCursosDeDocentes };
+async function buscarPorId(idDocente) {
+    const docentes = await pool.query(
+        'SELECT id_docente, nombre, activo FROM docentes WHERE id_docente = ?',
+        [idDocente]
+    );
+    return docentes[0] || null;
+}
+
+module.exports = { listar, listarCursosDeDocentes, buscarPorId };

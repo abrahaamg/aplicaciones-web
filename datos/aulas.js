@@ -18,4 +18,12 @@ async function listarCursosDeAulas() {
     );
 }
 
-module.exports = { listar, listarCursosDeAulas };
+async function buscarPorId(idAula) {
+    const aulas = await pool.query(
+        'SELECT id_aula, nombre, capacidad, estado FROM aulas WHERE id_aula = ?',
+        [idAula]
+    );
+    return aulas[0] || null;
+}
+
+module.exports = { listar, listarCursosDeAulas, buscarPorId };

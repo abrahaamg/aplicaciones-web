@@ -1,16 +1,17 @@
 // Campo de horario de un curso: casillas con los días y dos horas.
-// Se guarda como texto, igual que los cursos provisionales: 'Lunes y miércoles, 16:00 a 18:00'.
+// Se guarda como texto, igual que en los datos del profe: 'Lunes y miércoles 17:00-19:00'.
 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-// De 'Lunes y miércoles, 16:00 a 18:00' a { dias, inicio, fin }
+// De 'Lunes y miércoles 17:00-19:00' a { dias, inicio, fin }. También entiende el formato que
+// usábamos antes con localStorage ('Lunes y miércoles, 16:00 a 18:00').
 function partirHorario(texto) {
-    const partes = /^(.+), (\d{2}:\d{2}) a (\d{2}:\d{2})$/.exec(texto || '');
+    const partes = /^(.+?),? (\d{2}:\d{2})(?:-| a )(\d{2}:\d{2})$/.exec(texto || '');
     if (!partes) return { dias: [], inicio: '', fin: '' };
     return { dias: partes[1].split(/, | y /), inicio: partes[2], fin: partes[3] };
 }
 
-// De { dias, inicio, fin } a 'Lunes y miércoles, 16:00 a 18:00'
+// De { dias, inicio, fin } a 'Lunes y miércoles 17:00-19:00'
 function textoHorario(horario) {
     const dias = horario.dias.map(function (dia, i) {
         return i === 0 ? dia : dia.toLowerCase();
@@ -18,7 +19,7 @@ function textoHorario(horario) {
     const lista = dias.length > 1
         ? dias.slice(0, -1).join(', ') + ' y ' + dias[dias.length - 1]
         : dias[0];
-    return lista + ', ' + horario.inicio + ' a ' + horario.fin;
+    return lista + ' ' + horario.inicio + '-' + horario.fin;
 }
 
 // Dice qué falta en el horario, o devuelve '' si está bien

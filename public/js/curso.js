@@ -1,4 +1,4 @@
-// Detalle de un curso: lee el ?id= de la dirección y pinta ese curso con sus datos.
+// Detalle de un curso: lee el ?id= de la dirección y pide ese curso al servidor.
 
 const contenedorDetalle = document.getElementById('detalle-curso');
 
@@ -15,24 +15,30 @@ function agregarFilaDetalle(lista, etiqueta, valor) {
     lista.append(termino, descripcion);
 }
 
-function mostrarDetalleCurso() {
-    const id = Number(new URLSearchParams(location.search).get('id'));
+function mostrarNoEncontrado() {
+    const titulo = document.createElement('h1');
+    titulo.textContent = 'Curso no encontrado';
+    const texto = document.createElement('p');
+    texto.textContent = 'Este curso no existe o se ha borrado.';
+    contenedorDetalle.replaceChildren(titulo, texto);
+}
 
-    let cursos;
-    try {
-        cursos = cargarCursos();
-    } catch {
-        mostrarAlerta('No se han podido cargar los cursos. Recarga la página para intentarlo de nuevo.');
+async function mostrarDetalleCurso() {
+    const id = new URLSearchParams(location.search).get('id') || '';
+
+    // Un id que no es un número no existe: ni se pregunta al servidor
+    if (!/^\d+$/.test(id)) {
+        mostrarNoEncontrado();
         return;
     }
 
-    const curso = cursos.find(function (c) { return Number(c.id_curso) === id; });
-    if (!curso) {
-        const titulo = document.createElement('h1');
-        titulo.textContent = 'Curso no encontrado';
-        const texto = document.createElement('p');
-        texto.textContent = 'Este curso no existe o se ha borrado.';
-        contenedorDetalle.append(titulo, texto);
+    let curso;
+    try {
+        curso = await pedirApi('/api/cursos/' + id);
+    } catch (error) {
+        if (error.estado === 404) {
+            mostrarNoEncontrado();
+        }
         return;
     }
 
@@ -55,10 +61,10 @@ function mostrarDetalleCurso() {
 
     const lista = document.createElement('dl');
     lista.className = 'row';
-    agregarFilaDetalle(lista, 'Docente', nombreDocente(Number(curso.id_docente)));
-    agregarFilaDetalle(lista, 'Aula', nombreAula(Number(curso.id_aula)));
+    agregarFilaDetalle(lista, 'Docente', curso.docente);
+    agregarFilaDetalle(lista, 'Aula', curso.aula);
     agregarFilaDetalle(lista, 'Fechas', 'Del ' + formatearFecha(curso.fecha_inicio) + ' al ' + formatearFecha(curso.fecha_fin));
-    agregarFilaDetalle(lista, 'Horario', curso.horario);
+    agregarFilaDetalle(lista, 'Horario', curso.horario || 'Sin datos');
     agregarFilaDetalle(lista, 'Plazas', curso.plazas);
     contenedorDetalle.appendChild(lista);
 }

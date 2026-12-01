@@ -26,8 +26,9 @@ async function buscarPorId(idCurso) {
 
 // Otro curso con el mismo nombre (MariaDB ya compara sin mayúsculas ni tildes por el utf8mb4_unicode_ci).
 // Al editar se pasa el id del propio curso para que no cuente.
-async function existeNombre(nombre, idCursoExcluido = 0) {
-    const filas = await pool.query(
+// conexion: la de la transacción si se llama desde una.
+async function existeNombre(nombre, idCursoExcluido = 0, conexion = pool) {
+    const filas = await conexion.query(
         'SELECT 1 FROM cursos WHERE nombre = ? AND id_curso <> ? LIMIT 1',
         [nombre, idCursoExcluido]
     );
@@ -48,21 +49,24 @@ async function crear(curso) {
 // Edita un curso sin dejar las plazas por debajo de las matrículas activas.
 // Se hace en una transacción con el curso bloqueado (FOR UPDATE): mientras dura, nadie puede
 // matricularse en él, así que la cuenta de matrículas no cambia entre comprobar y guardar.
-// comprobar(actual, activas) recibe el curso como está ahora y lanza un error si no se puede.
+// comprobar(conexion, actual, activas) recibe el curso como está ahora y lanza un error si no se puede.
+// Sus consultas usan la misma conexión: si pidiera otras al pool mientras esta sigue ocupada,
+// varias ediciones a la vez podrían quedarse sin conexiones esperándose unas a otras.
 async function actualizar(idCurso, curso, comprobar) {
     const conexion = await pool.getConnection();
     try {
         await conexion.beginTransaction();
 
         const filas = await conexion.query(
-            'SELECT id_curso, id_docente, id_aula, fecha_inicio FROM cursos WHERE id_curso = ? FOR UPDATE',
+            `SELECT id_curso, id_docente, id_aula, descripcion, fecha_inicio, horario, plazas
+            FROM cursos WHERE id_curso = ? FOR UPDATE`,
             [idCurso]
         );
         const [{ activas }] = await conexion.query(
             `SELECT COUNT(*) AS activas FROM matriculas WHERE id_curso = ? AND estado = 'activa'`,
             [idCurso]
         );
-        await comprobar(filas[0] || null, Number(activas));
+        await comprobar(conexion, filas[0] || null, Number(activas));
 
         await conexion.query(
             `UPDATE cursos SET id_docente = ?, id_aula = ?, nombre = ?, descripcion = ?,

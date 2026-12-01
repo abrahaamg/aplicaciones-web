@@ -18,8 +18,9 @@ async function listarCursosDeDocentes() {
     );
 }
 
-async function buscarPorId(idDocente) {
-    const docentes = await pool.query(
+// conexion: la de la transacción si se llama desde una (ver datos/cursos.js)
+async function buscarPorId(idDocente, conexion = pool) {
+    const docentes = await conexion.query(
         'SELECT id_docente, nombre, activo FROM docentes WHERE id_docente = ?',
         [idDocente]
     );

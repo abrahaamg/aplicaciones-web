@@ -14,7 +14,7 @@ const LIMITES = { nombre: 100, descripcion: 500, horario: 100 };
 // La imagen es una ruta (regla 8 del SQL del profe), pero no la que quiera el navegador:
 // solo un fichero que ya esté en public/img/cursos.
 const CARPETA_IMAGENES = path.join(__dirname, '..', 'public', 'img', 'cursos');
-const FORMATO_IMAGEN = /^img\/cursos\/([\w-]+\.(?:png|jpe?g|webp))$/i;
+const FORMATO_IMAGEN = /^img\/cursos\/([\w-]+\.(?:png|jpe?g|webp))$/;
 
 // Fecha de hoy del servidor como '2026-12-01'
 function fechaDeHoy() {
@@ -50,9 +50,11 @@ function textoLimpio(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
 
+// Se compara con la lista de ficheros y no con existsSync: en Windows existsSync no distingue
+// mayúsculas, y 'Curso01.png' pasaría aunque en Linux esa imagen no se encuentre.
 function imagenValida(imagen) {
     const partes = FORMATO_IMAGEN.exec(imagen);
-    return partes !== null && fs.existsSync(path.join(CARPETA_IMAGENES, partes[1]));
+    return partes !== null && fs.readdirSync(CARPETA_IMAGENES).includes(partes[1]);
 }
 
 // Comprueba el formato de cada campo y devuelve el curso limpio. Si algo está mal, 400.
@@ -63,12 +65,13 @@ function validarCurso(datos) {
 
     const curso = {
         nombre: textoLimpio(datos.nombre),
-        descripcion: textoLimpio(datos.descripcion),
+        // Vacíos se guardan como NULL (la tabla lo permite); si son obligatorios lo mira comprobarReglas
+        descripcion: textoLimpio(datos.descripcion) || null,
         id_docente: leerId(datos.id_docente),
         id_aula: leerId(datos.id_aula),
         fecha_inicio: datos.fecha_inicio,
         fecha_fin: datos.fecha_fin,
-        horario: textoLimpio(datos.horario),
+        horario: textoLimpio(datos.horario) || null,
         plazas: datos.plazas,
         imagen: textoLimpio(datos.imagen) || null,
         estado: datos.estado
@@ -77,16 +80,16 @@ function validarCurso(datos) {
     const errores = [
         [/\p{L}/u.test(curso.nombre) && curso.nombre.length <= LIMITES.nombre,
             'El nombre tiene que llevar letras y no pasar de ' + LIMITES.nombre + ' caracteres.'],
-        [curso.descripcion !== '' && curso.descripcion.length <= LIMITES.descripcion,
-            'La descripción es obligatoria y no puede pasar de ' + LIMITES.descripcion + ' caracteres.'],
+        [curso.descripcion === null || curso.descripcion.length <= LIMITES.descripcion,
+            'La descripción no puede pasar de ' + LIMITES.descripcion + ' caracteres.'],
         [curso.id_docente !== null, 'Elige un docente.'],
         [curso.id_aula !== null, 'Elige un aula.'],
         [esFecha(curso.fecha_inicio), 'La fecha de inicio no es válida.'],
         [esFecha(curso.fecha_fin), 'La fecha de fin no es válida.'],
         [!esFecha(curso.fecha_inicio) || !esFecha(curso.fecha_fin) || curso.fecha_fin >= curso.fecha_inicio,
             'La fecha de fin no puede ser anterior a la de inicio.'],
-        [curso.horario !== '' && curso.horario.length <= LIMITES.horario,
-            'El horario es obligatorio y no puede pasar de ' + LIMITES.horario + ' caracteres.'],
+        [curso.horario === null || curso.horario.length <= LIMITES.horario,
+            'El horario no puede pasar de ' + LIMITES.horario + ' caracteres.'],
         [Number.isInteger(curso.plazas) && curso.plazas > 0, 'Las plazas tienen que ser un número entero mayor que 0.'],
         [curso.imagen === null || imagenValida(curso.imagen),
             'La imagen tiene que ser una de las que hay en img/cursos/ (por ejemplo img/cursos/curso01.png).'],
@@ -104,18 +107,24 @@ function validarCurso(datos) {
 // Reglas que necesitan mirar la base. "actual" es el curso tal y como está guardado (null al crear):
 // lo que no cambia al editar no se vuelve a exigir (un docente que se dio de baja después,
 // una fecha de inicio que ya ha pasado...).
-async function comprobarReglas(curso, actual, idCurso = 0) {
+// Al editar, conexion es la de la transacción de datos/cursos.js; al crear, el pool.
+async function comprobarReglas(curso, actual, idCurso = 0, conexion = undefined) {
     const cambia = (campo) => actual === null || actual[campo] !== curso[campo];
 
     if (cambia('fecha_inicio') && curso.fecha_inicio < fechaDeHoy()) {
         throw errorHttp(400, 'La fecha de inicio no puede ser anterior a hoy.');
     }
+    // Obligatorios, salvo en un curso que ya los tenía vacíos (la tabla deja NULL) y no se tocan
+    if (curso.descripcion === null && cambia('descripcion')) {
+        throw errorHttp(400, 'La descripción es obligatoria.');
+    }
+    if (curso.horario === null && cambia('horario')) {
+        throw errorHttp(400, 'El horario es obligatorio.');
+    }
 
-    const [docente, aula, repetido] = await Promise.all([
-        docentes.buscarPorId(curso.id_docente),
-        aulas.buscarPorId(curso.id_aula),
-        cursos.existeNombre(curso.nombre, idCurso)
-    ]);
+    const docente = await docentes.buscarPorId(curso.id_docente, conexion);
+    const aula = await aulas.buscarPorId(curso.id_aula, conexion);
+    const repetido = await cursos.existeNombre(curso.nombre, idCurso, conexion);
 
     if (!docente) {
         throw errorHttp(400, 'El docente elegido no existe.');
@@ -132,8 +141,10 @@ async function comprobarReglas(curso, actual, idCurso = 0) {
     if (cambia('id_aula') && aula.estado !== 'activa') {
         throw errorHttp(409, 'El aula ' + aula.nombre + ' está inactiva: elige otra.');
     }
-    // Regla 10 del SQL del profe: no se ofrecen más plazas de las que caben en el aula
-    if (curso.plazas > aula.capacidad) {
+    // Regla 10 del SQL del profe: no se ofrecen más plazas de las que caben en el aula.
+    // Solo si cambian el aula o las plazas: si luego bajan la capacidad del aula, el curso
+    // tiene que poder editarse o desactivarse igual.
+    if ((cambia('id_aula') || cambia('plazas')) && curso.plazas > aula.capacidad) {
         throw errorHttp(409, 'En el aula ' + aula.nombre + ' caben ' + aula.capacidad +
             ' personas: el curso no puede tener más plazas.');
     }
@@ -162,11 +173,11 @@ async function editar(idTexto, datos) {
     const idCurso = leerIdCurso(idTexto);
     const curso = validarCurso(datos);
 
-    await cursos.actualizar(idCurso, curso, async (actual, activas) => {
+    await cursos.actualizar(idCurso, curso, async (conexion, actual, activas) => {
         if (!actual) {
             throw errorHttp(404, 'No existe ese curso.');
         }
-        await comprobarReglas(curso, actual, idCurso);
+        await comprobarReglas(curso, actual, idCurso, conexion);
         if (curso.plazas < activas) {
             throw errorHttp(409, 'El curso ya tiene ' + activas +
                 ' matrículas activas: no puede tener menos plazas.');

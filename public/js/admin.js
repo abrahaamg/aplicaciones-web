@@ -394,15 +394,20 @@ async function guardarAlta(event) {
     const valores = obtenerValores(camposAlta);
     if (!validarCurso(valores, camposAlta)) return;
 
+    // Desactivado desde ya: un doble clic no puede añadir el curso dos veces
+    const boton = formularioCurso.querySelector('button[type="submit"]');
+    boton.disabled = true;
+
     const seguro = await confirmar({
         titulo: 'Añadir curso',
         mensaje: '¿Añadir el curso "' + valores.nombre.trim() + '"?',
         textoBoton: 'Añadir'
     });
-    if (!seguro) return;
+    if (!seguro) {
+        boton.disabled = false;
+        return;
+    }
 
-    const boton = formularioCurso.querySelector('button[type="submit"]');
-    boton.disabled = true;
     try {
         await pedirApi('/api/cursos', { metodo: 'POST', datos: datosParaApi(valores) });
     } catch {
@@ -424,24 +429,30 @@ async function guardarEdicion(original, campos, boton) {
     const valores = obtenerValores(campos);
     if (!validarCurso(valores, campos, original)) return;
 
+    // Desactivado desde ya: un doble clic no puede mandar los cambios dos veces
+    boton.disabled = true;
+
     const seguro = await confirmar({
         titulo: 'Guardar cambios',
         mensaje: '¿Guardar los cambios del curso "' + original.nombre + '"?',
         textoBoton: 'Guardar',
         tipo: 'success'
     });
-    if (!seguro) return;
-
-    boton.disabled = true;
-    try {
-        await pedirApi('/api/cursos/' + original.id_curso, { metodo: 'PUT', datos: datosParaApi(valores) });
-    } catch {
+    if (!seguro) {
         boton.disabled = false;
         return;
     }
 
-    mostrarAlerta('Curso actualizado correctamente.', 'success');
-    await recargarCursos();
+    try {
+        await pedirApi('/api/cursos/' + original.id_curso, { metodo: 'PUT', datos: datosParaApi(valores) });
+        mostrarAlerta('Curso actualizado correctamente.', 'success');
+        await recargarCursos();
+    } catch {
+        // pedirApi ya ha enseñado el error
+    } finally {
+        // Si la lista no se ha podido recargar, el formulario sigue ahí y se puede volver a intentar
+        boton.disabled = false;
+    }
 }
 
 // Desactivar en vez de borrar: es lo que se ofrece cuando el curso tiene matrículas
@@ -461,9 +472,12 @@ async function ofrecerDesactivar(curso) {
     if (!seguro) return;
 
     try {
+        // Se pide el curso otra vez: si otro administrador lo ha cambiado desde que se abrió
+        // la página, se desactiva sin pisar sus cambios con la copia vieja
+        const actual = await pedirApi('/api/cursos/' + curso.id_curso);
         await pedirApi('/api/cursos/' + curso.id_curso, {
             metodo: 'PUT',
-            datos: { ...datosDeCurso(curso), estado: 'inactivo' }
+            datos: { ...datosDeCurso(actual), estado: 'inactivo' }
         });
     } catch {
         return;

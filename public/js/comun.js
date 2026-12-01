@@ -184,7 +184,16 @@ function mostrarAlerta(mensaje, tipo = 'danger') {
 // Devuelve una promesa: true si se pulsa el botón de confirmar y false si se cierra o se cancela.
 // tipo es el color del botón: 'primary' (por defecto), 'danger', 'warning'...
 //     if (await confirmar({ titulo: 'Borrar curso', mensaje: '¿Seguro?', textoBoton: 'Borrar', tipo: 'danger' })) { ... }
+// Si ya hay una ventana abierta (doble clic, Enter dos veces), la segunda llamada contesta false
+// enseguida: si no, un solo clic en el botón confirmaría las dos y la acción se haría dos veces.
+let confirmacionAbierta = false;
+
 function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }) {
+    if (confirmacionAbierta) {
+        return Promise.resolve(false);
+    }
+    confirmacionAbierta = true;
+
     let modal = document.getElementById('modal-confirmar');
     if (!modal) {
         modal = document.createElement('div');
@@ -251,6 +260,7 @@ function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }
         // Se contesta cuando ya se ha cerrado del todo, para poder abrir otra justo después
         modal.addEventListener('hidden.bs.modal', function () {
             boton.removeEventListener('click', alPulsar);
+            confirmacionAbierta = false;
             resolve(confirmado);
         }, { once: true });
 

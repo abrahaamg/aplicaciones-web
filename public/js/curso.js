@@ -38,6 +38,10 @@ async function mostrarDetalleCurso() {
     } catch (error) {
         if (error.estado === 404) {
             mostrarNoEncontrado();
+        } else {
+            const texto = document.createElement('p');
+            texto.textContent = 'No se ha podido cargar el curso. Inténtalo de nuevo más tarde.';
+            contenedorDetalle.replaceChildren(texto);
         }
         return;
     }

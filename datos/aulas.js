@@ -18,8 +18,9 @@ async function listarCursosDeAulas() {
     );
 }
 
-async function buscarPorId(idAula) {
-    const aulas = await pool.query(
+// conexion: la de la transacción si se llama desde una (ver datos/cursos.js)
+async function buscarPorId(idAula, conexion = pool) {
+    const aulas = await conexion.query(
         'SELECT id_aula, nombre, capacidad, estado FROM aulas WHERE id_aula = ?',
         [idAula]
     );

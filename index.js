@@ -5,6 +5,7 @@ const session = require('express-session');
 const { comprobarConexion } = require('./config/database');
 const noEncontrado = require('./middlewares/no-encontrado');
 const { manejarErrores } = require('./middlewares/errores');
+const { protegerPaginas } = require('./middlewares/acceso');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,7 +20,8 @@ app.use(session({
     saveUninitialized: false
 }));
 
-// Ficheros estáticos (HTML, CSS, JS, imágenes)
+// Ficheros estáticos (HTML, CSS, JS, imágenes). Las páginas privadas se comprueban antes.
+app.use(protegerPaginas);
 app.use(express.static(path.join(__dirname, 'public')));
 
 // API contesta en JSON

@@ -15,8 +15,9 @@ Todas se abren desde el menú común, y el logo y "Inicio" llevan a la portada.
 | Aulas | `aulas.html` | Inicio > Aulas |
 | Mis matrículas | `mis-matriculas.html` | Inicio > Mis matrículas |
 | Perfil | `perfil.html` | Inicio > Perfil |
-| Accesibilidad | `accesibilidad.html` | Inicio > Accesibilidad |
 | Administración | `admin.html` | Inicio > Administración |
+
+La accesibilidad no es una página: es un modal (`components/navbar.html`) que se abre con el botón "Accesibilidad" del menú en cualquier página.
 
 La cabecera y el pie se escriben una sola vez en `public/components/` y `js/components.js` los mete en cada página. El menú resalta la página en la que estás.
 

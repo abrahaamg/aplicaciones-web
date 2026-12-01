@@ -96,8 +96,9 @@ Las carpetas marcadas `[bloque backend]` **no se crean hasta que toque**. No dej
 
 ## 6. Accesibilidad
 
-- Panel con tema claro/oscuro, tamaño de fuente y alto contraste.
-- Se guarda en `localStorage` con la clave `preferencias`, por ejemplo `{ "tema": "oscuro", "fuente": "grande", "contraste": true }`. `comun.js` lo aplica al cargar cada página poniendo clases en `<html>` (`tema-oscuro`, `alto-contraste`, `fuente-grande`).
+- Panel en un modal que se abre con el botón "Accesibilidad" del menú, en cualquier página (está en `components/navbar.html` y lo prepara `components.js`). Tiene tema (claro, oscuro o como el sistema), tamaño de letra (normal, grande, muy grande), alto contraste, resaltar enlaces y un botón para restablecer. Cada cambio se aplica y se guarda al momento.
+- Se guarda en `localStorage` con la clave `preferencias`, por ejemplo `{ "tema": "oscuro", "fuente": "grande", "contraste": true, "enlaces": false }`. `comun.js` lo lee (lo que falte o venga raro se queda por defecto) y lo aplica al cargar cada página poniendo clases en `<html>` (`tema-oscuro`, `alto-contraste`, `fuente-grande`, `fuente-muy-grande`, `resaltar-enlaces`).
+- Los colores van en variables de `estilos.css` (`--color-fondo`, `--color-texto`...). Si se usa un componente de Bootstrap nuevo con colores fijos, hay que comprobar que se lea con tema oscuro y con alto contraste.
 - Todo usable con teclado y con el foco visible.
 - `alt` en todas las imágenes (vacío si es decorativa).
 

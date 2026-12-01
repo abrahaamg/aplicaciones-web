@@ -12,7 +12,7 @@ aplicaciones-web/
 ├── package.json
 ├── README.md             manual de instalación (entregable)
 ├── config/database.js    conexión a MariaDB (mariadb, .env) [bloque backend]
-├── middlewares/          authRequire, adminAuth...          [bloque backend]
+├── middlewares/          errores, ruta no encontrada y control de acceso (acceso.js)
 ├── routes/               recibe la petición y la pasa al servicio [bloque backend]
 ├── servicios/            valida datos y aplica las reglas         [bloque backend]
 ├── datos/                consultas SQL a MariaDB, una por tabla   [bloque backend]
@@ -110,6 +110,17 @@ Códigos: 200/201 ok, 400 datos mal, 401 sin sesión, 403 sin permiso, 404 no ex
 - Para contestar un error se lanza `throw errorHttp(409, 'No quedan plazas en este curso.')` (de `middlewares/errores.js`). El middleware de errores, el último de `index.js`, lo convierte en `{ "error": "..." }` con ese código. Cualquier otro error (MariaDB, un fallo del código) sale en la terminal y el usuario solo ve un 500 con un mensaje general.
 - Una ruta que no existe contesta 404 en JSON.
 - Express 4 no recoge solo los errores de las funciones `async`: cada ruta lleva `try { ... } catch (error) { next(error); }`.
+- **Control de acceso** (`middlewares/acceso.js`). Toda ruta que no sea pública lleva su middleware delante; el rol sale siempre de `req.session.usuario`, nunca de lo que mande el navegador. Que el menú oculte un botón no protege nada.
+  - `exigirSesion`: sin sesión contesta 401. Para lo de "con sesión" o "alumno" de la tabla de abajo; si además hay que distinguir alumno o admin, se mira `req.session.usuario.rol` en el servicio.
+  - `exigirAdmin`: sin sesión 401 y si no es admin 403. Para todo lo de "admin" y para las rutas que escriben de cursos, docentes y aulas.
+  - Se pone en la ruta, no en `routes/index.js`, para ver en cada línea quién puede llamarla:
+
+    ```js
+    const { exigirAdmin } = require('../middlewares/acceso');
+    router.get('/', async (req, res, next) => { ... });              // público
+    router.post('/', exigirAdmin, async (req, res, next) => { ... }); // solo admin
+    ```
+  - Las páginas privadas también se comprueban en el servidor (`protegerPaginas`, en `index.js` antes de `express.static`): `admin.html` y las `admin-*.html` solo admin, `mis-matriculas.html` solo alumno y `perfil.html` cualquiera con sesión. Sin sesión se va al login y con otro rol, a la portada. Una página `admin-` nueva queda protegida sola; cualquier otra página privada nueva se añade a `PAGINAS_PRIVADAS`.
 
 | Recurso | Endpoints | Quién |
 |---|---|---|

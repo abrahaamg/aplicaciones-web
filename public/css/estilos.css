@@ -3,8 +3,11 @@
 :root {
     --color-fondo: #ffffff;
     --color-texto: #212529;
+    --color-texto-suave: #6c757d;
     --color-principal: #9a1b34;
     --color-principal-oscuro: #6f1226;
+    /* Texto encima de un fondo del color principal (botones al pasar el ratón) */
+    --color-sobre-principal: #ffffff;
     --color-superficie: #f6eff1;
     --color-borde: #dee2e6;
 }
@@ -26,27 +29,154 @@ a {
 
 /* ===== Accesibilidad: clases que js/comun.js pone en <html> ===== */
 
-/* Tema oscuro (Bootstrap 5.1 no lo trae, se hace con variables propias) */
+/* Tema oscuro (Bootstrap 5.1 no lo trae, se hace con variables propias).
+   color-scheme hace que el navegador pinte oscuros también el calendario, las barras de scroll... */
 .tema-oscuro {
     --color-fondo: #121212;
     --color-texto: #e9ecef;
+    --color-texto-suave: #adb5bd;
     --color-principal: #e58a9f;
+    --color-sobre-principal: #121212;
     --color-superficie: #1e1e1e;
     --color-borde: #3a3a3a;
+    color-scheme: dark;
 }
 
-/* Alto contraste */
+/* Alto contraste. Va después del tema oscuro para mandar sobre él si están los dos. */
 .alto-contraste {
     --color-fondo: #000000;
     --color-texto: #ffffff;
+    --color-texto-suave: #ffffff;
     --color-principal: #ffff00;
+    --color-principal-oscuro: #000000;
+    --color-sobre-principal: #000000;
     --color-superficie: #000000;
     --color-borde: #ffffff;
+    color-scheme: dark;
 }
 
 /* Tamaño de fuente: Bootstrap usa rem, así que todo escala con esto */
 .fuente-grande { font-size: 112.5%; }
 .fuente-muy-grande { font-size: 125%; }
+
+/* Resaltar enlaces: subrayados y en negrita (menos los que parecen botones) */
+.resaltar-enlaces main a:not(.btn),
+.resaltar-enlaces footer a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+/* Bootstrap 5.1 pinta en blanco y gris fijos las tarjetas, formularios, modales...
+   Con tema oscuro o alto contraste se pasan a los colores del tema para que nada quede sin leer. */
+:is(.tema-oscuro, .alto-contraste) :is(.card, .modal-content, .dropdown-menu, .list-group-item, .form-control, .form-select, .input-group-text) {
+    background-color: var(--color-superficie);
+    border-color: var(--color-borde);
+    color: var(--color-texto);
+}
+
+:is(.tema-oscuro, .alto-contraste) :is(.form-control, .form-select):focus {
+    background-color: var(--color-superficie);
+    color: var(--color-texto);
+}
+
+:is(.tema-oscuro, .alto-contraste) .form-control::placeholder {
+    color: var(--color-texto-suave);
+}
+
+/* La flecha del desplegable es una imagen gris oscura: se repinta en claro */
+:is(.tema-oscuro, .alto-contraste) .form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e9ecef' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+}
+
+:is(.tema-oscuro, .alto-contraste) :is(.text-muted, .form-text, .breadcrumb-item.active, .breadcrumb-item + .breadcrumb-item::before) {
+    color: var(--color-texto-suave) !important;
+}
+
+:is(.tema-oscuro, .alto-contraste) :is(.modal-header, .modal-footer) {
+    border-color: var(--color-borde);
+}
+
+:is(.tema-oscuro, .alto-contraste) .dropdown-item {
+    color: var(--color-texto);
+}
+
+:is(.tema-oscuro, .alto-contraste) :is(.dropdown-item:hover, .dropdown-item:focus) {
+    background-color: var(--color-principal);
+    color: var(--color-sobre-principal);
+}
+
+:is(.tema-oscuro, .alto-contraste) .btn-close {
+    filter: invert(1) grayscale(1) brightness(2);
+}
+
+:is(.tema-oscuro, .alto-contraste) .table {
+    color: var(--color-texto);
+}
+
+/* El gris de Bootstrap apenas se lee sobre fondo oscuro */
+:is(.tema-oscuro, .alto-contraste) .btn-outline-secondary {
+    border-color: var(--color-texto-suave);
+    color: var(--color-texto);
+}
+
+/* Alto contraste: casillas, avisos y etiquetas en blanco y negro con borde, y nada medio transparente */
+.alto-contraste .form-check-input:not(.btn-check) {
+    background-color: #000000;
+    border: 2px solid #ffffff;
+}
+
+.alto-contraste .form-check-input:not(.btn-check):checked {
+    background-color: #ffff00;
+    border-color: #ffff00;
+}
+
+.alto-contraste .form-switch .form-check-input:checked {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23000'/%3e%3c/svg%3e");
+}
+
+.alto-contraste .form-check-input[type="radio"]:checked {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23000'/%3e%3c/svg%3e");
+}
+
+/* El rojo de los errores de Bootstrap no llega al contraste mínimo sobre fondo oscuro */
+.tema-oscuro .invalid-feedback {
+    color: #f28b95;
+}
+
+.alto-contraste .invalid-feedback {
+    color: #ff9e9e;
+    font-weight: 600;
+}
+
+.alto-contraste .alert,
+.alto-contraste .badge {
+    background-color: #000000 !important;
+    border: 2px solid #ffffff;
+    color: #ffffff !important;
+}
+
+.alto-contraste .curso-inactivo,
+.alto-contraste .tarjeta-inactiva {
+    opacity: 1;
+}
+
+.alto-contraste .btn {
+    border-width: 2px;
+}
+
+.alto-contraste .btn-primary {
+    background-color: #ffff00;
+    border-color: #ffff00;
+    color: #000000;
+}
+
+.alto-contraste :is(.btn-secondary, .btn-success, .btn-danger, .btn-warning, .btn-outline-danger, .btn-outline-secondary) {
+    background-color: #000000;
+    border-color: #ffffff;
+    color: #ffffff;
+}
 
 /* ===== Cabecera ===== */
 
@@ -274,6 +404,53 @@ a {
     font-weight: 600;
 }
 
+/* ===== Panel de accesibilidad (modal del menú) ===== */
+
+/* El botón del menú que abre el panel se ve igual que los enlaces de al lado */
+.navbar-centro .boton-menu {
+    border: 0;
+    background: none;
+    text-align: left;
+}
+
+/* Opciones en tres botones iguales (son radios de verdad con btn-check) */
+.opciones-accesibilidad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.btn-opcion {
+    border: 2px solid var(--color-borde);
+    border-radius: 12px;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    line-height: 1.3;
+}
+
+.btn-opcion:hover {
+    border-color: var(--color-principal);
+    color: var(--color-texto);
+}
+
+.btn-check:checked + .btn-opcion {
+    border-color: var(--color-principal);
+    background-color: var(--color-principal);
+    color: var(--color-sobre-principal);
+}
+
+/* El radio está escondido: el foco del teclado se enseña en su botón */
+.btn-check:focus-visible + .btn-opcion {
+    outline: 3px solid var(--color-principal);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.muestra-letra {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
 /* ===== Panel del modo desarrollo (js/dev.js) ===== */
 
 .panel-dev {
@@ -298,7 +475,7 @@ a {
 .btn-primary:focus {
     background-color: var(--color-principal);
     border-color: var(--color-principal);
-    color: #ffffff;
+    color: var(--color-sobre-principal);
 }
 
 /* Docentes */

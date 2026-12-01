@@ -40,12 +40,14 @@ function marcarPaginaActual() {
     });
 }
 
-// Enseña u oculta las partes del menú según haya sesión y según el rol
+// Enseña u oculta las partes del menú según haya sesión y según el rol.
+// Es solo para no enseñar enlaces que no sirven: quien comprueba de verdad es el servidor.
 function mostrarEnlacesDeSesion() {
     const sesion = leerSesion();
     const visibles = {
         '[data-sin-sesion]': sesion === null,
         '[data-requiere-sesion]': sesion !== null,
+        '[data-requiere-alumno]': sesion !== null && sesion.rol === 'alumno',
         '[data-requiere-admin]': sesion !== null && sesion.rol === 'admin'
     };
 

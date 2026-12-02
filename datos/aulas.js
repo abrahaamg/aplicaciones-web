@@ -70,14 +70,15 @@ async function enExclusiva(trabajo) {
     }
 }
 
-// comprobar(conexion) mira las reglas dentro de la transacción y lanza un error si no se puede
+// comprobar(conexion) mira las reglas dentro de la transacción y lanza un error si no se puede.
+// aula.id_aula solo llega al importar un JSON; si es null, MariaDB pone el siguiente número.
 async function crear(aula, comprobar) {
     return enExclusiva(async (conexion) => {
         await comprobar(conexion);
         const resultado = await conexion.query(
-            `INSERT INTO aulas (nombre, edificio, planta, capacidad, equipamiento, estado)
-            VALUES (?, ?, ?, ?, ?, ?)`,
-            [aula.nombre, aula.edificio, aula.planta, aula.capacidad, aula.equipamiento, aula.estado]
+            `INSERT INTO aulas (id_aula, nombre, edificio, planta, capacidad, equipamiento, estado)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [aula.id_aula ?? null, aula.nombre, aula.edificio, aula.planta, aula.capacidad, aula.equipamiento, aula.estado]
         );
         return resultado.insertId;
     });

@@ -1,0 +1,74 @@
+[
+    {
+        "id_aula": 1,
+        "nombre": "Aula 101",
+        "edificio": "Edificio A",
+        "planta": "1",
+        "capacidad": 30,
+        "equipamiento": "Proyector, pizarra, wifi",
+        "estado": "activa"
+    },
+    {
+        "id_aula": 2,
+        "nombre": "Aula TIC 201",
+        "edificio": "Edificio A",
+        "planta": "2",
+        "capacidad": 24,
+        "equipamiento": "24 ordenadores, proyector, wifi",
+        "estado": "activa"
+    },
+    {
+        "id_aula": 3,
+        "nombre": "Sala de seminarios",
+        "edificio": "Edificio B",
+        "planta": "0",
+        "capacidad": 18,
+        "equipamiento": "Pantalla, videoconferencia",
+        "estado": "activa"
+    },
+    {
+        "id_aula": 4,
+        "nombre": "Taller 1",
+        "edificio": "Edificio B",
+        "planta": "1",
+        "capacidad": 20,
+        "equipamiento": "Equipamiento de taller, mesas de trabajo",
+        "estado": "activa"
+    },
+    {
+        "id_aula": 5,
+        "nombre": "Aula colaborativa",
+        "edificio": "Edificio C",
+        "planta": "1",
+        "capacidad": 28,
+        "equipamiento": "Mesas móviles, panel digital",
+        "estado": "activa"
+    },
+    {
+        "id_aula": 6,
+        "nombre": "Salón de actos",
+        "edificio": "Edificio C",
+        "planta": "0",
+        "capacidad": 80,
+        "equipamiento": "Proyección, sonido, micrófonos",
+        "estado": "activa"
+    },
+    {
+        "id_aula": 7,
+        "nombre": "Aula 302",
+        "edificio": "Edificio A",
+        "planta": "3",
+        "capacidad": 25,
+        "equipamiento": "Proyector, wifi",
+        "estado": "activa"
+    },
+    {
+        "id_aula": 8,
+        "nombre": "Laboratorio 2",
+        "edificio": "Edificio B",
+        "planta": "2",
+        "capacidad": 16,
+        "equipamiento": "Puestos de prácticas, material de laboratorio",
+        "estado": "inactiva"
+    }
+]

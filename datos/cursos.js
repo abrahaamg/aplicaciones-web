@@ -37,6 +37,7 @@ async function existeNombre(nombre, idCursoExcluido = 0, conexion = pool) {
 
 // Crea un curso en una transacción, como actualizar: comprobar(conexion) mira las reglas con el
 // aula bloqueada, así nadie le baja la capacidad ni la borra entre comprobar y guardar.
+// curso.id_curso solo llega al importar un JSON; si es null, MariaDB pone el siguiente número.
 async function crear(curso, comprobar) {
     const conexion = await pool.getConnection();
     try {
@@ -44,10 +45,10 @@ async function crear(curso, comprobar) {
         await comprobar(conexion);
 
         const resultado = await conexion.query(
-            `INSERT INTO cursos (id_docente, id_aula, nombre, descripcion, fecha_inicio, fecha_fin,
+            `INSERT INTO cursos (id_curso, id_docente, id_aula, nombre, descripcion, fecha_inicio, fecha_fin,
                 horario, plazas, imagen, estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [curso.id_docente, curso.id_aula, curso.nombre, curso.descripcion, curso.fecha_inicio,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [curso.id_curso ?? null, curso.id_docente, curso.id_aula, curso.nombre, curso.descripcion, curso.fecha_inicio,
                 curso.fecha_fin, curso.horario, curso.plazas, curso.imagen, curso.estado]
         );
 

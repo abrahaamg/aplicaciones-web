@@ -120,8 +120,9 @@ async function ver(idTexto) {
     return { ...aula, cursos: await aulas.listarCursosDeAula(idAula) };
 }
 
-async function crear(datos) {
-    const aula = validarAula(datos);
+// idImportado solo se pasa al importar un JSON, para que el aula conserve su número
+async function crear(datos, idImportado = null) {
+    const aula = { ...validarAula(datos), id_aula: idImportado };
     const idAula = await avisarSiChocan(aulas.crear(aula, (conexion) => comprobarNombre(aula, 0, conexion)));
     return ver(String(idAula));
 }

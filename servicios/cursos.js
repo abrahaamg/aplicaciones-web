@@ -107,8 +107,8 @@ function validarCurso(datos) {
 // Reglas que necesitan mirar la base. "actual" es el curso tal y como está guardado (null al crear):
 // lo que no cambia al editar no se vuelve a exigir (un docente que se dio de baja después,
 // una fecha de inicio que ya ha pasado...).
-// Al editar, conexion es la de la transacción de datos/cursos.js; al crear, el pool.
-async function comprobarReglas(curso, actual, idCurso = 0, conexion = undefined) {
+// conexion es la de la transacción de datos/cursos.js (al crear y al editar).
+async function comprobarReglas(curso, actual, idCurso, conexion) {
     const cambia = (campo) => actual === null || actual[campo] !== curso[campo];
 
     if (cambia('fecha_inicio') && curso.fecha_inicio < fechaDeHoy()) {
@@ -123,7 +123,9 @@ async function comprobarReglas(curso, actual, idCurso = 0, conexion = undefined)
     }
 
     const docente = await docentes.buscarPorId(curso.id_docente, conexion);
-    const aula = await aulas.buscarPorId(curso.id_aula, conexion);
+    // Con el aula bloqueada (conexion es siempre la de una transacción) nadie le baja la capacidad
+    // ni la borra hasta que se guarde el curso
+    const aula = await aulas.buscarPorId(curso.id_aula, conexion, true);
     const repetido = await cursos.existeNombre(curso.nombre, idCurso, conexion);
 
     if (!docente) {
@@ -162,10 +164,26 @@ async function ver(idTexto) {
     return curso;
 }
 
+// Errores de MariaDB que pueden salir si otro administrador cambia algo justo a la vez
+async function avisarSiChocan(promesa) {
+    try {
+        return await promesa;
+    } catch (error) {
+        // 1452: el docente o el aula se han borrado entre la comprobación y el guardado
+        if (error.errno === 1452) {
+            throw errorHttp(409, 'El docente o el aula elegidos ya no existen. Recarga la página.');
+        }
+        // 1213: dos cambios a la vez se bloqueaban el uno al otro y MariaDB ha deshecho este
+        if (error.errno === 1213) {
+            throw errorHttp(409, 'Otro administrador estaba cambiando lo mismo a la vez. Inténtalo de nuevo.');
+        }
+        throw error;
+    }
+}
+
 async function crear(datos) {
     const curso = validarCurso(datos);
-    await comprobarReglas(curso, null);
-    const idCurso = await cursos.crear(curso);
+    const idCurso = await avisarSiChocan(cursos.crear(curso, (conexion) => comprobarReglas(curso, null, 0, conexion)));
     return cursos.buscarPorId(idCurso);
 }
 
@@ -173,7 +191,7 @@ async function editar(idTexto, datos) {
     const idCurso = leerIdCurso(idTexto);
     const curso = validarCurso(datos);
 
-    await cursos.actualizar(idCurso, curso, async (conexion, actual, activas) => {
+    await avisarSiChocan(cursos.actualizar(idCurso, curso, async (conexion, actual, activas) => {
         if (!actual) {
             throw errorHttp(404, 'No existe ese curso.');
         }
@@ -182,7 +200,7 @@ async function editar(idTexto, datos) {
             throw errorHttp(409, 'El curso ya tiene ' + activas +
                 ' matrículas activas: no puede tener menos plazas.');
         }
-    });
+    }));
 
     return cursos.buscarPorId(idCurso);
 }

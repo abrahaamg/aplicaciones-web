@@ -1,0 +1,110 @@
+[
+    {
+        "id_docente": 1,
+        "nombre": "Miguel García",
+        "email": "miguel.garcia@cforma.test",
+        "especialidad": "Desarrollo web",
+        "telefono": "600 001 101",
+        "foto": "img/docentes/docente01.png",
+        "activo": true
+    },
+    {
+        "id_docente": 2,
+        "nombre": "Ana López",
+        "email": "ana.lopez@cforma.test",
+        "especialidad": "Bases de datos",
+        "telefono": "600 002 102",
+        "foto": "img/docentes/docente02.png",
+        "activo": true
+    },
+    {
+        "id_docente": 3,
+        "nombre": "Javier Ramos",
+        "email": "javier.ramos@cforma.test",
+        "especialidad": "Ciberseguridad",
+        "telefono": "600 003 103",
+        "foto": "img/docentes/docente03.png",
+        "activo": true
+    },
+    {
+        "id_docente": 4,
+        "nombre": "Elena Salas",
+        "email": "elena.salas@cforma.test",
+        "especialidad": "Análisis de datos",
+        "telefono": "600 004 104",
+        "foto": "img/docentes/docente04.png",
+        "activo": true
+    },
+    {
+        "id_docente": 5,
+        "nombre": "Carmen Soto",
+        "email": "carmen.soto@cforma.test",
+        "especialidad": "Inteligencia artificial",
+        "telefono": "600 005 105",
+        "foto": "img/docentes/docente05.png",
+        "activo": true
+    },
+    {
+        "id_docente": 6,
+        "nombre": "David Martín",
+        "email": "david.martin@cforma.test",
+        "especialidad": "Marketing digital",
+        "telefono": "600 006 106",
+        "foto": "img/docentes/docente06.png",
+        "activo": true
+    },
+    {
+        "id_docente": 7,
+        "nombre": "Beatriz Vega",
+        "email": "beatriz.vega@cforma.test",
+        "especialidad": "Diseño gráfico",
+        "telefono": "600 007 107",
+        "foto": "img/docentes/docente07.png",
+        "activo": true
+    },
+    {
+        "id_docente": 8,
+        "nombre": "Luis Moreno",
+        "email": "luis.moreno@cforma.test",
+        "especialidad": "Ofimática",
+        "telefono": "600 008 108",
+        "foto": "img/docentes/docente08.png",
+        "activo": true
+    },
+    {
+        "id_docente": 9,
+        "nombre": "Marta Ibáñez",
+        "email": "marta.ibanez@cforma.test",
+        "especialidad": "Programación Python",
+        "telefono": "600 009 109",
+        "foto": "img/docentes/docente09.png",
+        "activo": true
+    },
+    {
+        "id_docente": 10,
+        "nombre": "Andrés Pérez",
+        "email": "andres.perez@cforma.test",
+        "especialidad": "Sistemas informáticos",
+        "telefono": "600 010 110",
+        "foto": "img/docentes/docente10.png",
+        "activo": true
+    },
+    {
+        "id_docente": 11,
+        "nombre": "Natalia Cruz",
+        "email": "natalia.cruz@cforma.test",
+        "especialidad": "Gestión de proyectos",
+        "telefono": "600 011 111",
+        "foto": "img/docentes/docente11.png",
+        "activo": true
+    },
+    {
+        "id_docente": 12,
+        "nombre": "Óscar Gil",
+        "email": "oscar.gil@cforma.test",
+        "especialidad": "Accesibilidad web",
+        "telefono": "600 012 112",
+        "foto": "img/docentes/docente12.png",
+        "activo": true
+    }
+]

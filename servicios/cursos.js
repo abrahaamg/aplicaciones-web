@@ -181,8 +181,9 @@ async function avisarSiChocan(promesa) {
     }
 }
 
-async function crear(datos) {
-    const curso = validarCurso(datos);
+// idImportado solo se pasa al importar un JSON, para que el curso conserve su número
+async function crear(datos, idImportado = null) {
+    const curso = { ...validarCurso(datos), id_curso: idImportado };
     const idCurso = await avisarSiChocan(cursos.crear(curso, (conexion) => comprobarReglas(curso, null, 0, conexion)));
     return cursos.buscarPorId(idCurso);
 }
@@ -228,4 +229,4 @@ async function borrar(idTexto) {
     }
 }
 
-module.exports = { listar, ver, crear, editar, borrar };
+module.exports = { listar, ver, crear, editar, borrar, validarCurso };

@@ -16,7 +16,7 @@ const MENSAJES = {
     estado: 'Selecciona un estado.'
 };
 
-// Igual que en admin.js: si la sesión caduca con la página abierta se vuelve al login
+// Igual que en admin-cursos.js: si la sesión caduca con la página abierta se vuelve al login
 const accesoPermitido = esAdmin();
 if (!accesoPermitido) {
     if (leerSesion() === null) {

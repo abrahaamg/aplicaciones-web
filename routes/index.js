@@ -11,5 +11,6 @@ router.use('/cursos', require('./cursos'));
 router.use('/docentes', require('./docentes'));
 router.use('/importar', require('./importar'));
 router.use('/perfil', require('./perfil'));
+router.use('/usuarios', require('./usuarios'));
 
 module.exports = router;

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="img/favicon.ico">
+    <title>Usuarios | Administración | Centro de Formación</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <div id="navbar"></div>
+
+    <main id="contenido" class="container my-4 flex-grow-1">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+          <li class="breadcrumb-item"><a href="admin.html">Administración</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Usuarios</li>
+        </ol>
+      </nav>
+
+      <h1>Usuarios</h1>
+      <p>Usuarios registrados, del más reciente al más antiguo.</p>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <caption id="resumen-usuarios">Cargando usuarios...</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col">Correo</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Fecha de registro</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <!-- Las filas las pinta admin-usuarios.js -->
+          <tbody id="lista-usuarios"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/admin-usuarios.js"></script>
+  </body>
+</html>

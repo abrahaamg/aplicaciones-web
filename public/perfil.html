@@ -21,8 +21,87 @@
         </nav>
 
         <h1>Perfil</h1>
-        <p>Tus datos personales.</p>
-        <dl class="row" id="datos-perfil"></dl>
+        <p>Consulta tus datos y cambia tu nombre o tu contraseña.</p>
+
+        <div class="row g-4">
+            <!-- Datos de la cuenta: los trae perfil.js de GET /api/perfil -->
+            <section class="col-lg-6" aria-labelledby="titulo-datos">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 id="titulo-datos" class="h5 card-title">Tus datos</h2>
+                        <dl class="row mb-0" id="datos-perfil" aria-busy="true">
+                            <dt class="col-sm-4">Nombre</dt>
+                            <dd class="col-sm-8" id="dato-nombre">Cargando...</dd>
+                            <dt class="col-sm-4">Correo</dt>
+                            <dd class="col-sm-8 text-break" id="dato-email">Cargando...</dd>
+                            <dt class="col-sm-4">Tipo de cuenta</dt>
+                            <dd class="col-sm-8" id="dato-rol">Cargando...</dd>
+                            <dt class="col-sm-4">Registrado el</dt>
+                            <dd class="col-sm-8 mb-0" id="dato-fecha">Cargando...</dd>
+                        </dl>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cambiar el nombre -->
+            <section class="col-lg-6" aria-labelledby="titulo-nombre">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 id="titulo-nombre" class="h5 card-title">Cambiar el nombre</h2>
+                        <form id="formulario-nombre" class="formulario-perfil" novalidate>
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label">Nombre y apellidos</label>
+                                <input type="text" class="form-control" id="nombre" name="nombre"
+                                       autocomplete="name" required maxlength="100" aria-describedby="error-nombre" disabled>
+                                <div id="error-nombre" class="invalid-feedback">
+                                    Escribe tu nombre con letras, no solo números (máximo 100 caracteres).
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" disabled>Guardar nombre</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cambiar la contraseña -->
+            <section class="col-lg-6" aria-labelledby="titulo-password">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 id="titulo-password" class="h5 card-title">Cambiar la contraseña</h2>
+                        <form id="formulario-password" class="formulario-perfil" novalidate>
+                            <!-- Para que el gestor de contraseñas del navegador sepa de qué cuenta es -->
+                            <input type="email" id="usuario-password" class="d-none" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+
+                            <div class="mb-3">
+                                <label for="password-actual" class="form-label">Contraseña actual</label>
+                                <input type="password" class="form-control" id="password-actual" name="actual"
+                                       autocomplete="current-password" required aria-describedby="error-password-actual">
+                                <div id="error-password-actual" class="invalid-feedback">Introduce tu contraseña actual.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password-nueva" class="form-label">Nueva contraseña</label>
+                                <input type="password" class="form-control" id="password-nueva" name="nueva"
+                                       autocomplete="new-password" required minlength="8" aria-describedby="ayuda-password-nueva error-password-nueva">
+                                <div id="ayuda-password-nueva" class="form-text">Mínimo 8 caracteres, sin contar espacios.</div>
+                                <div id="error-password-nueva" class="invalid-feedback">
+                                    Mínimo 8 caracteres sin contar espacios y distinta de la actual.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password-repetir" class="form-label">Repite la nueva contraseña</label>
+                                <input type="password" class="form-control" id="password-repetir" name="repetir"
+                                       autocomplete="new-password" required aria-describedby="error-password-repetir">
+                                <div id="error-password-repetir" class="invalid-feedback">Las contraseñas no coinciden.</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Cambiar contraseña</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
 
     <div id="footer"></div>

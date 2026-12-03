@@ -1,20 +1,22 @@
-// Cifras de la portada: se cuentan a partir de los datos, no se escriben a mano.
+// Cifras de la portada: se cuentan a partir de los datos del servidor, no se escriben a mano.
 
-function mostrarCifras() {
-    document.getElementById('cifra-docentes').textContent = DOCENTES.length;
-    document.getElementById('cifra-aulas').textContent = AULAS.length;
-
-    let cursos;
+async function mostrarCifras() {
+    let cursos, docentes, aulas;
     try {
-        cursos = cargarCursos();
+        [cursos, docentes, aulas] = await Promise.all([
+            pedirApi('/api/cursos'),
+            pedirApi('/api/docentes'),
+            pedirApi('/api/aulas')
+        ]);
     } catch {
-        mostrarAlerta('No se han podido cargar los cursos. Recarga la página para intentarlo de nuevo.');
         return;
     }
 
     const abiertos = cursos.filter(function (curso) { return curso.estado === 'activo'; });
-    const plazas = abiertos.reduce(function (total, curso) { return total + (Number(curso.plazas) || 0); }, 0);
+    const plazas = abiertos.reduce(function (total, curso) { return total + curso.plazas; }, 0);
 
+    document.getElementById('cifra-docentes').textContent = docentes.filter(function (d) { return d.activo; }).length;
+    document.getElementById('cifra-aulas').textContent = aulas.filter(function (a) { return a.estado === 'activa'; }).length;
     document.getElementById('cifra-cursos').textContent = abiertos.length;
     document.getElementById('cifra-plazas').textContent = plazas;
 }

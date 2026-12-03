@@ -67,6 +67,7 @@ Las carpetas marcadas `[bloque backend]` **no se crean hasta que toque**. No dej
 - Eventos con `addEventListener`. Nada de `onclick` en el HTML.
 - Para pintar datos del usuario, `textContent` o `createElement`, no `innerHTML`.
 - Las peticiones a la API se hacen siempre con `pedirApi(url, { metodo, datos })` de `comun.js`, dentro de `try/catch`. Si el servidor contesta con error, `pedirApi` ya enseña su mensaje con una alerta de Bootstrap y lanza el error; en el `catch` la página solo deshace lo suyo (volver a activar un botón, por ejemplo).
+- Antes de crear, editar, borrar o cancelar algo se pide confirmación con `confirmar({ titulo, mensaje, textoBoton, tipo })` de `comun.js`. Abre un modal de Bootstrap y devuelve una promesa: `if (!(await confirmar({ ... }))) return;`.
 
 ## 5. Formularios
 
@@ -180,5 +181,5 @@ Lo único que se mueve a mano es **En curso**. Si se te olvida, el otro no sabe 
 
 ## 10. Pendiente de decidir
 
-- **Imágenes de cursos y docentes**: de momento se guarda solo la ruta en la base de datos.
+- **Imágenes de cursos y docentes**: de momento se guarda solo la ruta en la base de datos. En los cursos, el servidor solo acepta un fichero que ya exista en `public/img/cursos/` (regla 8 del SQL del profe: nada de rutas elegidas por el cliente).
 - **Borrar docentes/aulas o marcarlos inactivos**: el modelo tiene campo de estado, hay que decidir cuál usamos.

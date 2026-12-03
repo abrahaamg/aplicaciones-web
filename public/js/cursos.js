@@ -1,4 +1,4 @@
-// Catálogo de cursos: pinta una tarjeta por cada curso guardado.
+// Catálogo de cursos: pide los cursos al servidor y pinta una tarjeta por cada uno.
 
 const contenedorCursos = document.getElementById('lista-cursos');
 const cajaBusqueda = document.getElementById('buscar-curso');
@@ -44,8 +44,8 @@ function crearTarjeta(curso) {
     const datos = document.createElement('ul');
     datos.className = 'list-unstyled small';
     [
-        'Docente: ' + nombreDocente(curso.id_docente),
-        'Aula: ' + nombreAula(curso.id_aula),
+        'Docente: ' + curso.docente,
+        'Aula: ' + curso.aula,
         'Del ' + formatearFecha(curso.fecha_inicio) + ' al ' + formatearFecha(curso.fecha_fin),
         'Plazas: ' + curso.plazas
     ].forEach(function (linea) {
@@ -73,13 +73,19 @@ function pintarCursos(lista, mensajeVacio = 'Todavía no hay cursos.') {
     contenedorCursos.replaceChildren(...lista.map(crearTarjeta));
 }
 
-// Si no se pueden cargar, solo sale el aviso: no se dice "no hay cursos" porque no se sabe
-try {
-    cursos = cargarCursos();
-    pintarCursos(cursos);
-} catch {
-    mostrarAlerta('No se han podido cargar los cursos. Recarga la página para intentarlo de nuevo.');
+// Si no se pueden cargar, pedirApi ya avisa: no se dice "no hay cursos" porque no se sabe.
+// El buscador espera desactivado hasta que llegan.
+async function cargarCatalogo() {
     cajaBusqueda.disabled = true;
+    contenedorCursos.replaceChildren(crearElemento('p', 'col-12 text-muted', 'Cargando cursos…'));
+    try {
+        cursos = await pedirApi('/api/cursos');
+    } catch {
+        contenedorCursos.replaceChildren();
+        return;
+    }
+    cajaBusqueda.disabled = false;
+    filtrarCursos();
 }
 
 // Buscador: pinta solo los cursos cuyo nombre o descripción contienen lo escrito
@@ -97,3 +103,4 @@ function filtrarCursos() {
 }
 
 cajaBusqueda.addEventListener('input', filtrarCursos);
+cargarCatalogo();

@@ -485,3 +485,19 @@ a {
     height: 64px;
     object-fit: cover;
 }
+
+/* ===== Perfil: mismos campos que el registro ===== */
+
+.formulario-perfil .form-control {
+    padding: 0.7rem 1rem;
+    border-color: var(--color-borde);
+    border-radius: 12px;
+}
+
+.formulario-perfil .form-control:focus {
+    border-color: var(--color-principal);
+}
+
+.formulario-perfil .form-label {
+    font-weight: 600;
+}

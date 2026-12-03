@@ -132,4 +132,4 @@ async function iniciarSesion(datos) {
     };
 }
 
-module.exports = { registrar, iniciarSesion };
+module.exports = { registrar, iniciarSesion, comprobarPassword, COSTE_BCRYPT };

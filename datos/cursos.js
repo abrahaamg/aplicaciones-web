@@ -35,15 +35,30 @@ async function existeNombre(nombre, idCursoExcluido = 0, conexion = pool) {
     return filas.length > 0;
 }
 
-async function crear(curso) {
-    const resultado = await pool.query(
-        `INSERT INTO cursos (id_docente, id_aula, nombre, descripcion, fecha_inicio, fecha_fin,
-            horario, plazas, imagen, estado)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [curso.id_docente, curso.id_aula, curso.nombre, curso.descripcion, curso.fecha_inicio,
-            curso.fecha_fin, curso.horario, curso.plazas, curso.imagen, curso.estado]
-    );
-    return resultado.insertId;
+// Crea un curso en una transacción, como actualizar: comprobar(conexion) mira las reglas con el
+// aula bloqueada, así nadie le baja la capacidad ni la borra entre comprobar y guardar.
+async function crear(curso, comprobar) {
+    const conexion = await pool.getConnection();
+    try {
+        await conexion.beginTransaction();
+        await comprobar(conexion);
+
+        const resultado = await conexion.query(
+            `INSERT INTO cursos (id_docente, id_aula, nombre, descripcion, fecha_inicio, fecha_fin,
+                horario, plazas, imagen, estado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [curso.id_docente, curso.id_aula, curso.nombre, curso.descripcion, curso.fecha_inicio,
+                curso.fecha_fin, curso.horario, curso.plazas, curso.imagen, curso.estado]
+        );
+
+        await conexion.commit();
+        return resultado.insertId;
+    } catch (error) {
+        await conexion.rollback();
+        throw error;
+    } finally {
+        conexion.release();
+    }
 }
 
 // Edita un curso sin dejar las plazas por debajo de las matrículas activas.

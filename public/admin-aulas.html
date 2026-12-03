@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="img/favicon.ico">
+    <title>Aulas | Administración | Centro de Formación</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <div id="navbar"></div>
+
+    <main id="contenido" class="container my-4 flex-grow-1">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+          <li class="breadcrumb-item"><a href="admin.html">Administración</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Aulas</li>
+        </ol>
+      </nav>
+
+      <h1>Aulas</h1>
+      <p>Alta, edición y borrado de las aulas del centro.</p>
+
+      <section class="mt-4">
+        <button
+          class="btn btn-primary mb-4"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#formulario-desplegable"
+          aria-expanded="false"
+          aria-controls="formulario-desplegable"
+        >
+          <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+          Añadir aula
+        </button>
+
+        <!-- Formulario desplegable -->
+        <div class="collapse mb-4" id="formulario-desplegable">
+          <div class="card card-body">
+            <form id="formulario-aula" novalidate>
+              <p class="small text-muted">Los campos con <span class="text-danger">*</span> son obligatorios.</p>
+
+              <div class="mb-3">
+                <label for="nombre" class="form-label">Nombre <span class="text-danger" aria-hidden="true">*</span></label>
+                <input type="text" class="form-control" id="nombre" maxlength="50" required />
+                <div class="invalid-feedback">Introduce un nombre (máximo 50 caracteres).</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="edificio" class="form-label">Edificio <span class="text-danger" aria-hidden="true">*</span></label>
+                <input type="text" class="form-control" id="edificio" maxlength="50" required />
+                <div class="invalid-feedback">Introduce el edificio (máximo 50 caracteres).</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="planta" class="form-label">Planta</label>
+                <input type="text" class="form-control" id="planta" maxlength="20" placeholder="Ej.: 2 o Baja" />
+                <div class="invalid-feedback">La planta no puede pasar de 20 caracteres.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="capacidad" class="form-label">Capacidad (personas) <span class="text-danger" aria-hidden="true">*</span></label>
+                <input type="number" class="form-control" id="capacidad" min="1" max="1000" step="1" required />
+                <!-- admin-aulas.js pone aquí qué falla -->
+                <div class="invalid-feedback">Introduce un número entero entre 1 y 1000.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="equipamiento" class="form-label">Equipamiento</label>
+                <textarea class="form-control" id="equipamiento" rows="2" maxlength="500" placeholder="Ej.: Proyector, pizarra, wifi"></textarea>
+                <div class="invalid-feedback">El equipamiento no puede pasar de 500 caracteres.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="estado" class="form-label">Estado <span class="text-danger" aria-hidden="true">*</span></label>
+                <select class="form-select" id="estado" required>
+                  <option value="activa" selected>Activa</option>
+                  <option value="inactiva">Inactiva</option>
+                </select>
+                <div class="invalid-feedback">Selecciona un estado.</div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Añadir aula</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lista de aulas existentes -->
+      <section class="mt-4">
+        <h2>Aulas existentes</h2>
+
+        <div id="lista-aulas" class="row g-3">
+          <!-- Las aulas se cargan desde admin-aulas.js -->
+        </div>
+      </section>
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/datos.js"></script>
+    <script src="js/admin-aulas.js"></script>
+  </body>
+</html>

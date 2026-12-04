@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="img/favicon.ico">
+    <title>Estadísticas | Administración | Centro de Formación</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <div id="navbar"></div>
+
+    <main id="contenido" class="container my-4 flex-grow-1">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+          <li class="breadcrumb-item"><a href="admin.html">Administración</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Estadísticas</li>
+        </ol>
+      </nav>
+
+      <h1>Estadísticas</h1>
+      <p>Resumen del centro. La ocupación solo cuenta las matrículas activas.</p>
+
+      <div id="estadisticas" aria-busy="true">
+        <p class="text-muted">Cargando estadísticas…</p>
+      </div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/admin-estadisticas.js"></script>
+  </body>
+</html>

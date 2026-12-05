@@ -13,5 +13,6 @@ router.use('/estadisticas', require('./estadisticas'));
 router.use('/importar', require('./importar'));
 router.use('/matriculas', require('./matriculas'));
 router.use('/perfil', require('./perfil'));
+router.use('/usuarios', require('./usuarios'));
 
 module.exports = router;

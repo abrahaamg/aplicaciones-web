@@ -65,7 +65,17 @@ async function actualizarNombre(idUsuario, nombre) {
     );
 }
 
+// Listado de todos los usuarios
+async function listar() {
+    return pool.query(
+        `SELECT id_usuario, nombre, email, rol, fecha_registro, activo
+        FROM usuarios
+        ORDER BY fecha_registro DESC, id_usuario DESC`
+    );
+}
+
 module.exports = {
+    listar,
     buscarPorEmail,
     buscarPorId,
     buscarPasswordPorId,

@@ -1,5 +1,5 @@
-// Docentes: consulta, y la validación y reglas para crearlos o cambiarlos (de momento las usa la
-// importación desde JSON). Todo se comprueba aquí aunque venga de un fichero o de un formulario.
+// Docentes: consulta, alta, edición y borrado. Todo se comprueba aquí aunque venga de un fichero
+// (importación desde JSON) o de un formulario, porque a la API se le puede llamar sin pasar por él.
 
 const fs = require('fs');
 const path = require('path');
@@ -104,16 +104,69 @@ async function guardarSinRepetirEmail(docente, idDocente, guardar) {
 async function crear(datos, idImportado = null) {
     const docente = { ...validarDocente(datos), id_docente: idImportado };
     const id = await guardarSinRepetirEmail(docente, 0, () => docentes.crear(docente));
-    return docentes.buscarPorId(id);
+    return ver(String(id));
 }
 
-async function editar(idDocente, datos) {
+// El :id de la dirección. Si no es un número, ese docente no existe.
+function leerIdDocente(texto) {
+    if (!/^\d{1,10}$/.test(String(texto)) || Number(texto) === 0) {
+        throw errorHttp(404, 'No existe ese docente.');
+    }
+    return Number(texto);
+}
+
+// El docente con sus cursos
+async function ver(idTexto) {
+    const idDocente = leerIdDocente(idTexto);
+    const docente = await docentes.buscarPorId(idDocente);
+    if (!docente) {
+        throw errorHttp(404, 'No existe ese docente.');
+    }
+    return {
+        ...docente,
+        activo: Boolean(docente.activo),
+        cursos: await docentes.listarCursosDeDocente(idDocente)
+    };
+}
+
+async function editar(idTexto, datos) {
+    const idDocente = leerIdDocente(idTexto);
     const docente = validarDocente(datos);
     if (!(await docentes.buscarPorId(idDocente))) {
         throw errorHttp(404, 'No existe ese docente.');
     }
     await guardarSinRepetirEmail(docente, idDocente, () => docentes.actualizar(idDocente, docente));
-    return docentes.buscarPorId(idDocente);
+    return ver(String(idDocente));
 }
 
-module.exports = { listarConCursos, validarDocente, crear, editar };
+// Un docente con cursos no se borra (la base no lo deja): se desactiva en su lugar
+const MENSAJE_CON_CURSOS = 'Este docente tiene cursos (aunque estén inactivos) y no se puede borrar. Puedes desactivarlo.';
+
+async function borrar(idTexto) {
+    const docente = await ver(idTexto);
+    if (docente.cursos.length > 0) {
+        throw errorHttp(409, MENSAJE_CON_CURSOS);
+    }
+
+    try {
+        if (await docentes.borrar(docente.id_docente) === 0) {
+            throw errorHttp(404, 'No existe ese docente.');
+        }
+    } catch (error) {
+        // Alguien le ha puesto un curso justo entre la comprobación y el borrado: lo para la clave ajena
+        if (error.errno === 1451) {
+            throw errorHttp(409, MENSAJE_CON_CURSOS);
+        }
+        throw error;
+    }
+}
+
+// Las fotos que se pueden elegir: las que ya están en public/img/docentes
+function listarFotos() {
+    return fs.readdirSync(CARPETA_FOTOS)
+        .filter(fichero => /\.(?:png|jpe?g|webp)$/i.test(fichero))
+        .sort()
+        .map(fichero => 'img/docentes/' + fichero);
+}
+
+module.exports = { listarConCursos, validarDocente, ver, crear, editar, borrar, listarFotos };

@@ -22,7 +22,50 @@
       </nav>
 
       <h1>Usuarios</h1>
-      <p>Usuarios registrados, del más reciente al más antiguo.</p>
+      <p>Usuarios registrados, del más reciente al más antiguo. No se borran: se desactivan.</p>
+
+      <!-- Formulario para editar un usuario; se abre con el botón Editar de su fila -->
+      <div class="card card-body mb-4" id="panel-edicion" hidden>
+        <h2 class="h5" id="titulo-edicion" tabindex="-1">Editar usuario</h2>
+        <form id="formulario-usuario" novalidate>
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label for="nombre" class="form-label">Nombre <span class="text-danger" aria-hidden="true">*</span></label>
+              <input type="text" class="form-control" id="nombre" maxlength="100" required />
+              <div class="invalid-feedback">Introduce un nombre con letras (máximo 100 caracteres).</div>
+            </div>
+            <div class="col-md-5">
+              <label for="email" class="form-label">Correo <span class="text-danger" aria-hidden="true">*</span></label>
+              <input type="email" class="form-control" id="email" maxlength="150" required />
+              <div class="invalid-feedback">Introduce un correo válido.</div>
+            </div>
+            <div class="col-md-2">
+              <label for="rol" class="form-label">Rol <span class="text-danger" aria-hidden="true">*</span></label>
+              <select class="form-select" id="rol" required>
+                <option value="alumno">Alumno</option>
+                <option value="admin">Administración</option>
+              </select>
+              <div class="invalid-feedback">Selecciona un rol.</div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-success" id="boton-guardar">Guardar cambios</button>
+            <button type="button" class="btn btn-secondary ms-2" id="boton-cancelar">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <form id="formulario-busqueda" class="row g-2 mb-3" role="search">
+        <div class="col-sm-8 col-md-6">
+          <label for="buscar" class="visually-hidden">Buscar por nombre o correo</label>
+          <input type="search" class="form-control" id="buscar" maxlength="150" placeholder="Buscar por nombre o correo" />
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-2" aria-hidden="true"></i>Buscar
+          </button>
+        </div>
+      </form>
 
       <div class="table-responsive">
         <table class="table table-striped align-middle">
@@ -34,6 +77,7 @@
               <th scope="col">Rol</th>
               <th scope="col">Fecha de registro</th>
               <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
             </tr>
           </thead>
           <!-- Las filas las pinta admin-usuarios.js -->

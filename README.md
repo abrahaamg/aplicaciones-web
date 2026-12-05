@@ -65,10 +65,10 @@ Los carga `db/aw_datos.sql`. Todos los usuarios tienen la contraseña `Aula2026!
 
 | Síntoma | Causa y solución |
 |---|---|
-| `Cannot connect to MariaDB` o `ECONNREFUSED` al arrancar | MySQL no está arrancado en XAMPP, o el `.env` tiene otro usuario, contraseña o puerto. |
+| `No se pudo conectar a MariaDB` al arrancar | MySQL no está arrancado en XAMPP, o el `.env` tiene otro usuario, contraseña o puerto. |
 | `Unknown database 'aw_practica'` | No se ha importado `db/aw_practica.sql`. |
 | `node: bad option: --env-file` | Node es anterior a la 20.6. Actualizar Node. |
-| `EADDRINUSE` | El puerto 3000 está ocupado. Cerrar la otra aplicación o usar otro puerto con la variable `PORT`. |
+| `EADDRINUSE` | El puerto 3000 está ocupado. Cerrar la otra aplicación o añadir `PORT=3001` al `.env`. |
 | La página sale sin menú | Se ha abierto el HTML con doble clic. Hay que abrirlo desde http://localhost:3000. |
 
 ## Estructura del proyecto

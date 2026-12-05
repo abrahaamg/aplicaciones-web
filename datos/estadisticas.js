@@ -1,5 +1,3 @@
-// Todo se cuenta en SQL; la ocupación solo cuenta matrículas activas
-
 const { pool } = require('../config/database');
 
 async function totales() {

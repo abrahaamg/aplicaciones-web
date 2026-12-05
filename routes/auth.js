@@ -1,5 +1,3 @@
-// La sesión guarda { id_usuario, nombre, correo, rol }
-
 const express = require('express');
 const servicioAuth = require('../servicios/auth');
 

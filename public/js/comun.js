@@ -1,5 +1,3 @@
-// Código compartido por todas las páginas
-
 const CLAVE_PREFERENCIAS = 'preferencias';
 // Copia de la sesión del servidor para pintar el menú sin esperar. Solo muestra u oculta cosas: decide el servidor
 const CLAVE_SESION = 'sesion';
@@ -70,8 +68,6 @@ async function sincronizarSesion() {
     }
 }
 
-// ===== Preferencias de accesibilidad (en localStorage) =====
-
 const PREFERENCIAS_POR_DEFECTO = { tema: 'claro', fuente: 'normal', contraste: false, enlaces: false };
 const VALORES_PREFERENCIAS = {
     tema: ['claro', 'oscuro', 'sistema'],
@@ -123,14 +119,12 @@ SISTEMA_OSCURO.addEventListener('change', function () {
     aplicarPreferencias();
 });
 
-// Si se cambian en otra pestaña, esta también se actualiza
 window.addEventListener('storage', function (event) {
     if (event.key === CLAVE_PREFERENCIAS || event.key === null) {
         aplicarPreferencias();
     }
 });
 
-// Aviso flotante de Bootstrap. Los de éxito se quitan a los 5 segundos
 function mostrarAlerta(mensaje, tipo = 'danger') {
     let contenedor = document.getElementById('avisos');
     if (!contenedor) {
@@ -244,7 +238,6 @@ function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }
     });
 }
 
-// Todas las páginas piden datos con esto. Si falla enseña el aviso y lanza el error (error.estado lleva el código HTTP)
 async function pedirApi(url, { metodo = 'GET', datos } = {}) {
     const opciones = { method: metodo, headers: { Accept: 'application/json' } };
     if (datos !== undefined) {

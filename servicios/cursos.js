@@ -1,5 +1,3 @@
-// Validación y reglas de los cursos. Se repite todo en el servidor por si llaman a la API a mano
-
 const fs = require('fs');
 const path = require('path');
 const cursos = require('../datos/cursos');
@@ -58,7 +56,6 @@ function validarCurso(datos) {
 
     const curso = {
         nombre: textoLimpio(datos.nombre),
-        // vacío = NULL; si es obligatorio lo mira comprobarReglas
         descripcion: textoLimpio(datos.descripcion) || null,
         id_docente: leerId(datos.id_docente),
         id_aula: leerId(datos.id_aula),
@@ -104,7 +101,6 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
     if (cambia('fecha_inicio') && curso.fecha_inicio < fechaDeHoy()) {
         throw errorHttp(400, 'La fecha de inicio no puede ser anterior a hoy.');
     }
-    // obligatorios, salvo en cursos que ya los tenían vacíos
     if (curso.descripcion === null && cambia('descripcion')) {
         throw errorHttp(400, 'La descripción es obligatoria.');
     }
@@ -113,7 +109,6 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
     }
 
     const docente = await docentes.buscarPorId(curso.id_docente, conexion);
-    // el aula queda bloqueada hasta guardar: nadie le baja la capacidad ni la borra
     const aula = await aulas.buscarPorId(curso.id_aula, conexion, true);
     const repetido = await cursos.existeNombre(curso.nombre, idCurso, conexion);
 
@@ -155,11 +150,9 @@ async function avisarSiChocan(promesa) {
     try {
         return await promesa;
     } catch (error) {
-        // error 1452: docente o aula borrados entre comprobar y guardar
         if (error.errno === 1452) {
             throw errorHttp(409, 'El docente o el aula elegidos ya no existen. Recarga la página.');
         }
-        // error 1213: dos cambios a la vez, MariaDB deshace uno
         if (error.errno === 1213) {
             throw errorHttp(409, 'Otro administrador estaba cambiando lo mismo a la vez. Inténtalo de nuevo.');
         }
@@ -167,7 +160,6 @@ async function avisarSiChocan(promesa) {
     }
 }
 
-// idImportado: solo al importar un JSON
 async function crear(datos, idImportado = null) {
     const curso = { ...validarCurso(datos), id_curso: idImportado };
     const idCurso = await avisarSiChocan(cursos.crear(curso, (conexion) => comprobarReglas(curso, null, 0, conexion)));
@@ -192,7 +184,6 @@ async function editar(idTexto, datos) {
     return cursos.buscarPorId(idCurso);
 }
 
-// con matrículas (aunque estén canceladas) no se borra: se desactiva
 const MENSAJE_CON_MATRICULAS = 'Este curso tiene matrículas (aunque estén canceladas) y no se puede borrar. Puedes desactivarlo.';
 
 async function borrar(idTexto) {
@@ -206,7 +197,6 @@ async function borrar(idTexto) {
             throw errorHttp(404, 'No existe ese curso.');
         }
     } catch (error) {
-        // error 1451: se han matriculado justo antes de borrar
         if (error.errno === 1451) {
             throw errorHttp(409, MENSAJE_CON_MATRICULAS);
         }

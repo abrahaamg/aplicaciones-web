@@ -1,5 +1,3 @@
-// Catálogo de cursos
-
 const contenedorCursos = document.getElementById('lista-cursos');
 const cajaBusqueda = document.getElementById('buscar-curso');
 let cursos = [];

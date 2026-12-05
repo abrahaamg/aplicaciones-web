@@ -1,5 +1,3 @@
-// Quién es el usuario y qué rol tiene sale siempre de la sesión del servidor, no de lo que mande el navegador
-
 const path = require('path');
 const usuarios = require('../datos/usuarios');
 const { errorHttp } = require('./errores');
@@ -30,14 +28,12 @@ async function exigirAdmin(req, res, next) {
     }
 }
 
-// Páginas privadas (rol null = cualquiera con sesión)
 const PAGINAS_PRIVADAS = [
     { patron: /^admin(-[\w-]+)?\.html$/, rol: 'admin' },
     { patron: /^mis-matriculas\.html$/, rol: 'alumno' },
     { patron: /^perfil\.html$/, rol: null }
 ];
 
-// Va antes de express.static. Sin sesión manda al login y con otro rol a la portada
 function protegerPaginas(req, res, next) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
         return next();

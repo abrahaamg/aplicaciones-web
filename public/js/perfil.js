@@ -1,5 +1,3 @@
-// Perfil: datos, cambio de nombre y de contraseña (/api/perfil)
-
 const MAXIMO_NOMBRE = 100;
 
 const formNombre = document.getElementById('formulario-nombre');
@@ -29,7 +27,6 @@ function pintarPerfil(perfil) {
     nombre.value = perfil.nombre;
 }
 
-// Si el servidor dice que no hay sesión (caducada, cuenta desactivada...), se borra la copia y al login
 function siSesionPerdida(error) {
     if (error.estado === 401) {
         cerrarSesion();
@@ -85,7 +82,6 @@ formNombre.addEventListener('submit', async function (event) {
         return;
     }
 
-    // Desactivado mientras se envía, para no mandarlo dos veces
     botonNombre.disabled = true;
     try {
         const perfil = await pedirApi('/api/perfil', { metodo: 'PUT', datos: { nombre: nombre.value.trim() } });

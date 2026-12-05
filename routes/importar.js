@@ -1,5 +1,3 @@
-// Solo admin
-
 const express = require('express');
 const servicioImportar = require('../servicios/importar');
 const { exigirAdmin } = require('../middlewares/acceso');

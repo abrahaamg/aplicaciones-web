@@ -1,4 +1,3 @@
-
 const { pool } = require('../config/database');
 
 const COLUMNAS_AULA = 'id_aula, nombre, edificio, planta, capacidad, equipamiento, estado';
@@ -26,7 +25,6 @@ async function listarCursosDeAula(idAula, conexion = pool, bloquear = false) {
     );
 }
 
-// bloquear = LOCK IN SHARE MODE, para usarlo dentro de una transacción
 async function buscarPorId(idAula, conexion = pool, bloquear = false) {
     const aulas = await conexion.query(
         'SELECT ' + COLUMNAS_AULA + ' FROM aulas WHERE id_aula = ?' + (bloquear ? ' LOCK IN SHARE MODE' : ''),
@@ -35,7 +33,6 @@ async function buscarPorId(idAula, conexion = pool, bloquear = false) {
     return aulas[0] || null;
 }
 
-// el nombre se compara sin mayúsculas ni tildes por el collation
 async function existeNombre(nombre, idAulaExcluida = 0, conexion = pool) {
     const filas = await conexion.query(
         'SELECT 1 FROM aulas WHERE nombre = ? AND id_aula <> ? LIMIT 1',

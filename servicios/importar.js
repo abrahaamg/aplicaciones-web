@@ -1,6 +1,3 @@
-// Importar docentes, aulas y cursos desde JSON. Cada registro va por su cuenta: si falla se descarta y se apunta el motivo,
-// y si su id ya existe se actualiza (así importar dos veces no duplica). Usa las mismas validaciones que los formularios.
-
 const servicioDocentes = require('./docentes');
 const servicioAulas = require('./aulas');
 const servicioCursos = require('./cursos');
@@ -12,7 +9,6 @@ const { errorHttp } = require('../middlewares/errores');
 const MAXIMO_REGISTROS = 1000;
 const ID_MAXIMO = 4294967295; // INT UNSIGNED
 
-// en este orden porque los cursos necesitan sus docentes y aulas
 const TIPOS = [
     {
         clave: 'docentes',
@@ -58,7 +54,6 @@ function mensajeDeError(error) {
     if (error.estado) {
         return error.message;
     }
-    // otra importación creó ese id justo antes
     if (error.errno === 1062) {
         return 'Ya existe un registro con ese id. Vuelve a importar para actualizarlo.';
     }

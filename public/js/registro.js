@@ -1,5 +1,3 @@
-// Registro de alumnos (POST /api/auth/registro)
-
 sincronizarSesion().then(function (usuario) {
     if (usuario) {
         location.replace('index.html');
@@ -81,7 +79,6 @@ formRegistro.addEventListener('submit', async function (event) {
         return;
     }
 
-    // Desactivado mientras se envía, para no crear la cuenta dos veces
     botonRegistrarse.disabled = true;
     try {
         const respuesta = await pedirApi('/api/auth/registro', {

@@ -1,5 +1,3 @@
-// Usuarios en administración: buscar, editar y activar o desactivar
-
 const listaUsuarios = document.getElementById('lista-usuarios');
 const resumenUsuarios = document.getElementById('resumen-usuarios');
 const formularioBusqueda = document.getElementById('formulario-busqueda');
@@ -16,7 +14,6 @@ const campos = {
     rol: document.getElementById('rol')
 };
 
-// Si la sesion caduca con la pagina abierta te manda al login
 const accesoPermitido = esAdmin();
 if (!accesoPermitido) {
     if (leerSesion() === null) {
@@ -149,7 +146,6 @@ async function guardarEdicion(event) {
     event.preventDefault();
     if (!validarEdicion()) return;
 
-    // Desactivado desde ya: un doble clic no puede mandarlo dos veces
     botonGuardar.disabled = true;
     const original = editando;
 

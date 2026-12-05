@@ -1,5 +1,3 @@
-// Validación y reglas de los docentes (también las usa la importación de JSON)
-
 const fs = require('fs');
 const path = require('path');
 const docentes = require('../datos/docentes');
@@ -36,7 +34,6 @@ function fotoValida(foto) {
     return partes !== null && fs.readdirSync(CARPETA_FOTOS).includes(partes[1]);
 }
 
-// activo llega como true/false o como 1/0
 function leerActivo(valor) {
     if (valor === true || valor === 1) return true;
     if (valor === false || valor === 0) return false;
@@ -52,7 +49,6 @@ function validarDocente(datos) {
         nombre: textoLimpio(datos.nombre),
         email: textoLimpio(datos.email).toLowerCase(),
         especialidad: textoLimpio(datos.especialidad),
-        // los vacíos van como NULL
         telefono: textoLimpio(datos.telefono) || null,
         foto: textoLimpio(datos.foto) || null,
         activo: leerActivo(datos.activo)
@@ -96,7 +92,6 @@ async function guardarSinRepetirEmail(docente, idDocente, guardar) {
     }
 }
 
-// idImportado: solo al importar un JSON
 async function crear(datos, idImportado = null) {
     const docente = { ...validarDocente(datos), id_docente: idImportado };
     const id = await guardarSinRepetirEmail(docente, 0, () => docentes.crear(docente));
@@ -133,7 +128,6 @@ async function editar(idTexto, datos) {
     return ver(String(idDocente));
 }
 
-// con cursos no se puede borrar (la base no deja): se desactiva
 const MENSAJE_CON_CURSOS = 'Este docente tiene cursos (aunque estén inactivos) y no se puede borrar. Puedes desactivarlo.';
 
 async function borrar(idTexto) {
@@ -147,7 +141,6 @@ async function borrar(idTexto) {
             throw errorHttp(404, 'No existe ese docente.');
         }
     } catch (error) {
-        // error 1451: le han puesto un curso justo antes de borrar
         if (error.errno === 1451) {
             throw errorHttp(409, MENSAJE_CON_CURSOS);
         }

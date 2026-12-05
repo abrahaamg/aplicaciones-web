@@ -1,5 +1,3 @@
-// Mis matrículas: activas y canceladas del alumno
-
 const listaMatriculas = document.getElementById('lista-matriculas');
 
 function crearElemento(etiqueta, clase, texto) {

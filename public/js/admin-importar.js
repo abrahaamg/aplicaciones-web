@@ -1,5 +1,3 @@
-// Importar datos: lee los JSON elegidos y los manda juntos a POST /api/importar
-
 const TIPOS_IMPORTAR = [
     { clave: 'docentes', titulo: 'Docentes' },
     { clave: 'aulas', titulo: 'Aulas' },
@@ -125,7 +123,6 @@ function pintarResumen({ resumen, errores }) {
 
 formImportar.addEventListener('submit', async function (event) {
     event.preventDefault();
-    // Desactivado desde ya: un doble clic no importa dos veces
     botonImportar.disabled = true;
 
     try {

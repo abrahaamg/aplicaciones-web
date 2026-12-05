@@ -3,8 +3,6 @@ const usuarios = require('../datos/usuarios');
 const { comprobarPassword, COSTE_BCRYPT } = require('./auth');
 const { errorHttp } = require('../middlewares/errores');
 
-// Perfil del usuario de la sesión. El id viene siempre de la sesión y se valida otra vez en el servidor
-
 const MAXIMO_NOMBRE = 100; // usuarios.nombre es VARCHAR(100)
 
 function comprobarObjeto(datos) {
@@ -22,7 +20,6 @@ function datosPublicos(usuario) {
     };
 }
 
-// si lo han borrado o desactivado después de entrar, la sesión ya no vale
 async function buscarUsuarioActivo(idUsuario) {
     const usuario = await usuarios.buscarPorId(idUsuario);
     if (!usuario || !usuario.activo) {
@@ -55,7 +52,6 @@ async function cambiarPassword(idUsuario, datos) {
     if (typeof actual !== 'string' || actual === '') {
         throw errorHttp(400, 'Introduce tu contraseña actual.');
     }
-    // mismas reglas que el registro
     if (typeof nueva !== 'string' || nueva.trim().length < 8) {
         throw errorHttp(400, 'La nueva contraseña tiene que tener al menos 8 caracteres, sin contar espacios.');
     }

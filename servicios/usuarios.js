@@ -1,5 +1,3 @@
-// Usuarios del panel de administración. No se borran (se desactivan) y nunca se devuelve la contraseña
-
 const usuarios = require('../datos/usuarios');
 const { errorHttp } = require('../middlewares/errores');
 
@@ -66,7 +64,6 @@ function comprobarAdministracion(actual, administradoresActivos, idSesion, nuevo
     }
 }
 
-// error 1213: dos cambios a la vez, MariaDB deshace uno
 async function aplicar(idTexto, cambios, comprobar) {
     const idUsuario = leerId(idTexto);
     let existe;

@@ -1,5 +1,3 @@
-// Mete el menú y el pie comunes en cada página (hace falta el servidor: con doble clic fetch no lee ficheros)
-
 async function cargarComponente(idContenedor, ruta) {
     const contenedor = document.getElementById(idContenedor);
     try {
@@ -104,7 +102,6 @@ function prepararPanelAccesibilidad() {
         cambiar({ ...PREFERENCIAS_POR_DEFECTO }, 'Se han restablecido las preferencias por defecto.');
     });
 
-    // Cada vez que se abre enseña lo guardado (puede haber cambiado en otra pestaña) y sin el último aviso
     document.getElementById('modal-accesibilidad').addEventListener('show.bs.modal', function () {
         pintar(leerPreferencias());
         estado.textContent = '';

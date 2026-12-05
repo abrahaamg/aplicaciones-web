@@ -1,5 +1,3 @@
-// Detalle de un curso: lee el ?id= de la dirección y pide ese curso al servidor
-
 const contenedorDetalle = document.getElementById('detalle-curso');
 
 function agregarFilaDetalle(lista, etiqueta, valor) {

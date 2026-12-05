@@ -1,5 +1,3 @@
-// Pool de conexiones a MariaDB. Los datos de conexión vienen del .env
-
 const mariadb = require('mariadb');
 
 const pool = mariadb.createPool({
@@ -13,7 +11,6 @@ const pool = mariadb.createPool({
     connectionLimit: 10
 });
 
-// Avisa por consola si MariaDB no está arrancado
 async function comprobarConexion() {
     try {
         await pool.query('SELECT 1');

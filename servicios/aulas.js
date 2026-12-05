@@ -1,11 +1,8 @@
-// Validación y reglas de las aulas. Se comprueba todo aquí aunque el formulario ya lo haga, porque a la API se puede llamar a mano
-
 const aulas = require('../datos/aulas');
 const { errorHttp } = require('../middlewares/errores');
 
 const ESTADOS = ['activa', 'inactiva'];
 const LIMITES = { nombre: 50, edificio: 50, planta: 20, equipamiento: 500 };
-// tope inventado para que no se cuele un 999999
 const CAPACIDAD_MAXIMA = 1000;
 
 async function listarConCursos() {
@@ -27,7 +24,6 @@ function leerIdAula(texto) {
     return Number(texto);
 }
 
-// Acepta también números (una planta 2 en un JSON)
 function leerTexto(valor) {
     if (valor === undefined || valor === null) return '';
     if (typeof valor === 'string') return valor.trim();
@@ -72,7 +68,6 @@ function validarAula(datos) {
         throw errorHttp(400, fallo[1]);
     }
 
-    // los vacíos van como NULL
     return {
         nombre,
         edificio,
@@ -89,7 +84,6 @@ async function comprobarNombre(aula, idAula = 0, conexion = undefined) {
     }
 }
 
-// error 1213: dos cambios a la vez se bloquean y MariaDB deshace uno
 async function avisarSiChocan(promesa) {
     try {
         return await promesa;
@@ -110,7 +104,6 @@ async function ver(idTexto) {
     return { ...aula, cursos: await aulas.listarCursosDeAula(idAula) };
 }
 
-// idImportado: solo al importar un JSON, para conservar el id
 async function crear(datos, idImportado = null) {
     const aula = { ...validarAula(datos), id_aula: idImportado };
     const idAula = await avisarSiChocan(aulas.crear(aula, (conexion) => comprobarNombre(aula, 0, conexion)));
@@ -137,7 +130,6 @@ async function editar(idTexto, datos) {
     return ver(String(idAula));
 }
 
-// con cursos no se puede borrar (la base no deja): se desactiva
 const MENSAJE_CON_CURSOS = 'Esta aula tiene cursos (aunque estén inactivos) y no se puede borrar. Puedes desactivarla.';
 
 async function borrar(idTexto) {
@@ -151,7 +143,6 @@ async function borrar(idTexto) {
             throw errorHttp(404, 'No existe esa aula.');
         }
     } catch (error) {
-        // error 1451: le han puesto un curso justo antes de borrar
         if (error.errno === 1451) {
             throw errorHttp(409, MENSAJE_CON_CURSOS);
         }

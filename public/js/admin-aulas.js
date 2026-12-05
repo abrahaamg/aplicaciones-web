@@ -1,5 +1,3 @@
-// Administración de aulas (/api/aulas). El servidor vuelve a validar todo
-
 const formularioAula = document.getElementById('formulario-aula');
 const listaAulas = document.getElementById('lista-aulas');
 
@@ -14,7 +12,6 @@ const MENSAJES = {
     estado: 'Selecciona un estado.'
 };
 
-// Igual que en admin-cursos.js: si la sesión caduca con la página abierta se vuelve al login
 const accesoPermitido = esAdmin();
 if (!accesoPermitido) {
     if (leerSesion() === null) {
@@ -255,7 +252,6 @@ async function guardarAlta(event) {
     event.preventDefault();
     if (!validarAula(camposAlta)) return;
 
-    // Desactivado desde ya: un doble clic no puede añadir el aula dos veces
     const boton = formularioAula.querySelector('button[type="submit"]');
     boton.disabled = true;
 
@@ -289,7 +285,6 @@ async function guardarAlta(event) {
 async function guardarEdicion(original, campos, boton) {
     if (!validarAula(campos, original)) return;
 
-    // Desactivado desde ya: un doble clic no puede mandar los cambios dos veces
     boton.disabled = true;
 
     const seguro = await confirmar({

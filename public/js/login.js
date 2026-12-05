@@ -1,5 +1,3 @@
-// Login: POST /api/auth/login
-
 const formularioLogin = document.getElementById('formulario-login');
 const botonEntrar = formularioLogin.querySelector('button[type="submit"]');
 

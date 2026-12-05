@@ -1,5 +1,3 @@
-// Matrículas en administración: listado con filtros y cancelación (no se borran)
-
 const listaMatriculas = document.getElementById('lista-matriculas');
 const filtroCurso = document.getElementById('filtro-curso');
 const filtroAlumno = document.getElementById('filtro-alumno');

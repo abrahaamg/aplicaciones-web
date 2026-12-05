@@ -1,5 +1,3 @@
-// El alumno sale siempre de la sesión, nunca del navegador: así nadie ve ni cancela la matrícula de otro
-
 const matriculas = require('../datos/matriculas');
 const usuarios = require('../datos/usuarios');
 const { errorHttp } = require('../middlewares/errores');
@@ -34,7 +32,6 @@ async function matricular(usuarioSesion, datos) {
     }
     await comprobarAlumno(usuarioSesion);
 
-    // se mira dentro de la transacción, con el curso bloqueado
     return matriculas.matricular(usuarioSesion.id_usuario, idCurso, (curso, matricula, activas) => {
         if (!curso) {
             throw errorHttp(404, 'No existe ese curso.');
@@ -68,7 +65,6 @@ async function cancelarMatricula(idTexto, idUsuario, mensajeNoExiste) {
 async function cancelar(usuarioSesion, idTexto) {
     await comprobarAlumno(usuarioSesion);
 
-    // la de otro alumno responde como si no existiera
     await cancelarMatricula(idTexto, usuarioSesion.id_usuario, 'No tienes esa matrícula.');
 }
 

@@ -1,5 +1,3 @@
-// Consultar es público; crear, editar y borrar, solo admin
-
 const express = require('express');
 const servicioDocentes = require('../servicios/docentes');
 const { exigirAdmin } = require('../middlewares/acceso');

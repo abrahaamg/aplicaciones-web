@@ -1,5 +1,3 @@
-// El usuario sale siempre de la sesión: así nadie toca el perfil de otro
-
 const express = require('express');
 const servicioPerfil = require('../servicios/perfil');
 const { exigirSesion } = require('../middlewares/acceso');

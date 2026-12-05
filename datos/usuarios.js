@@ -1,4 +1,3 @@
-
 const { pool } = require('../config/database');
 
 async function buscarPorEmail(email) {
@@ -42,7 +41,6 @@ async function buscarPorId(idUsuario) {
     return usuarios[0] || null;
 }
 
-// solo para comprobar la contraseña antes de cambiarla
 async function buscarPasswordPorId(idUsuario) {
     const usuarios = await pool.query(
         `SELECT id_usuario, password, activo

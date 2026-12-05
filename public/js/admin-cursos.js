@@ -1,5 +1,3 @@
-// Administración de cursos (/api/cursos). El servidor vuelve a validar todo
-
 const formularioCurso = document.getElementById('formulario-curso');
 const listaCursos = document.getElementById('lista-cursos');
 
@@ -15,8 +13,6 @@ const MENSAJES = {
 
 const FORMATO_IMAGEN = /^img\/cursos\/[\w-]+\.(png|jpe?g|webp)$/i;
 
-// Administración es solo para el administrador. El servidor ya no sirve esta página a nadie
-// más, pero si la sesión caduca con la página abierta se vuelve al login.
 const accesoPermitido = esAdmin();
 if (!accesoPermitido) {
     if (leerSesion() === null) {
@@ -361,7 +357,6 @@ async function guardarAlta(event) {
     const valores = obtenerValores(camposAlta);
     if (!validarCurso(valores, camposAlta)) return;
 
-    // Desactivado desde ya: un doble clic no puede añadir el curso dos veces
     const boton = formularioCurso.querySelector('button[type="submit"]');
     boton.disabled = true;
 
@@ -395,7 +390,6 @@ async function guardarEdicion(original, campos, boton) {
     const valores = obtenerValores(campos);
     if (!validarCurso(valores, campos, original)) return;
 
-    // Desactivado desde ya: un doble clic no puede mandar los cambios dos veces
     boton.disabled = true;
 
     const seguro = await confirmar({

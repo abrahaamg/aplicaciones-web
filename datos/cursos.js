@@ -1,4 +1,3 @@
-
 const { pool } = require('../config/database');
 
 // activas = ocupan plaza; total (también canceladas) = impide borrar el curso
@@ -22,7 +21,6 @@ async function buscarPorId(idCurso) {
     return cursos[0] || null;
 }
 
-// el nombre se compara sin mayúsculas ni tildes por el collation
 async function existeNombre(nombre, idCursoExcluido = 0, conexion = pool) {
     const filas = await conexion.query(
         'SELECT 1 FROM cursos WHERE nombre = ? AND id_curso <> ? LIMIT 1',
@@ -31,7 +29,6 @@ async function existeNombre(nombre, idCursoExcluido = 0, conexion = pool) {
     return filas.length > 0;
 }
 
-// Transacción con el aula bloqueada para que nadie le cambie la capacidad entre comprobar y guardar
 async function crear(curso, comprobar) {
     const conexion = await pool.getConnection();
     try {

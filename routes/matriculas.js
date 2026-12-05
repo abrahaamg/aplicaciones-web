@@ -1,5 +1,3 @@
-// El alumno sale siempre de req.session.usuario. Admin ve y cancela todas, pero no borra
-
 const express = require('express');
 const servicioMatriculas = require('../servicios/matriculas');
 const { exigirSesion, exigirAdmin } = require('../middlewares/acceso');

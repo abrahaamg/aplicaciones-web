@@ -1,5 +1,3 @@
-// Administración de docentes (/api/docentes). El servidor vuelve a validar todo
-
 const formulario = document.getElementById('formulario-docente');
 const listaDocentes = document.getElementById('lista-docentes');
 const panelFormulario = document.getElementById('formulario-desplegable');
@@ -18,7 +16,6 @@ const campos = {
     activo: document.getElementById('activo')
 };
 
-// Si la sesión caduca con la página abierta se vuelve al login
 const accesoPermitido = esAdmin();
 if (!accesoPermitido) {
     if (leerSesion() === null) {
@@ -199,7 +196,6 @@ async function guardar(event) {
     event.preventDefault();
     if (!validarFormulario()) return;
 
-    // Desactivado desde ya: un doble clic no puede mandarlo dos veces
     botonGuardar.disabled = true;
     const datos = datosParaApi();
     const original = editando;

@@ -1,4 +1,3 @@
-
 function errorHttp(estado, mensaje) {
     const error = new Error(mensaje);
     error.estado = estado;
@@ -11,12 +10,10 @@ function manejarErrores(error, req, res, next) {
         return next(error);
     }
 
-    // JSON mal formado
     if (error.type === 'entity.parse.failed') {
         return res.status(400).json({ error: 'Los datos enviados no son un JSON válido.' });
     }
 
-    // cuerpo de más de 100 KB
     if (error.type === 'entity.too.large') {
         return res.status(413).json({ error: 'Los datos enviados son demasiado grandes.' });
     }

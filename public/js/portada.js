@@ -1,5 +1,3 @@
-// Cifras de la portada, calculadas con los datos del servidor
-
 async function mostrarCifras() {
     let cursos, docentes, aulas;
     try {

@@ -501,3 +501,20 @@ a {
 .formulario-perfil .form-label {
     font-weight: 600;
 }
+
+/* Barras del panel de estadísticas (admin-estadisticas.html) */
+.barra-estadistica {
+    height: 0.75rem;
+    background-color: var(--color-borde);
+    border-radius: 0.375rem;
+    overflow: hidden;
+}
+
+.barra-estadistica-valor {
+    height: 100%;
+    background-color: var(--color-principal);
+}
+
+.celda-ocupacion {
+    min-width: 10rem;
+}

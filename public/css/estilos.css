@@ -27,6 +27,23 @@ a {
     outline-offset: 2px;
 }
 
+/* Enlace "Saltar al contenido": solo se ve al enfocarlo con el teclado */
+.enlace-saltar:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.enlace-saltar:focus {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+}
+
 /* ===== Accesibilidad: clases que js/comun.js pone en <html> ===== */
 
 /* Tema oscuro (Bootstrap 5.1 no lo trae, se hace con variables propias).

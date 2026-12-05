@@ -2,6 +2,7 @@
 // (req.session.usuario, la guarda routes/auth.js al entrar), nunca de lo que mande el navegador.
 
 const path = require('path');
+const usuarios = require('../datos/usuarios');
 const { errorHttp } = require('./errores');
 
 // Para las rutas de la API que necesitan sesión. Sin sesión contesta 401.
@@ -14,15 +15,25 @@ function exigirSesion(req, res, next) {
 }
 
 // Para las rutas de la API de administración. Sin sesión contesta 401 y si no es admin, 403.
+// El rol y si sigue activo se miran en la base y no en la sesión: así, si otro administrador le
+// quita el rol o lo desactiva, deja de poder administrar sin esperar a que cierre sesión.
 //     router.post('/', exigirAdmin, async (req, res, next) => { ... });
-function exigirAdmin(req, res, next) {
-    if (!req.session.usuario) {
-        return next(errorHttp(401, 'Tienes que iniciar sesión.'));
+async function exigirAdmin(req, res, next) {
+    try {
+        if (!req.session.usuario) {
+            return next(errorHttp(401, 'Tienes que iniciar sesión.'));
+        }
+        const usuario = await usuarios.buscarPorId(req.session.usuario.id_usuario);
+        if (!usuario || !usuario.activo) {
+            return next(errorHttp(401, 'Tu sesión ya no es válida. Vuelve a iniciar sesión.'));
+        }
+        if (usuario.rol !== 'admin') {
+            return next(errorHttp(403, 'No tienes permiso para hacer esto.'));
+        }
+        next();
+    } catch (error) {
+        next(error);
     }
-    if (req.session.usuario.rol !== 'admin') {
-        return next(errorHttp(403, 'No tienes permiso para hacer esto.'));
-    }
-    next();
 }
 
 // Páginas que no se sirven a cualquiera. rol: null es cualquiera con sesión.

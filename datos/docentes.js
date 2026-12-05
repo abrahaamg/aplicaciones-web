@@ -57,4 +57,22 @@ async function actualizar(idDocente, docente) {
     );
 }
 
-module.exports = { listar, listarCursosDeDocentes, buscarPorId, existeEmail, crear, actualizar };
+async function listarCursosDeDocente(idDocente) {
+    return pool.query(
+        `SELECT id_curso, nombre, estado
+        FROM cursos
+        WHERE id_docente = ?
+        ORDER BY nombre`,
+        [idDocente]
+    );
+}
+
+// Devuelve cuántas filas ha borrado (0 si el docente no existía)
+async function borrar(idDocente) {
+    const resultado = await pool.query('DELETE FROM docentes WHERE id_docente = ?', [idDocente]);
+    return resultado.affectedRows;
+}
+
+module.exports = {
+    listar, listarCursosDeDocentes, listarCursosDeDocente, buscarPorId, existeEmail, crear, actualizar, borrar
+};

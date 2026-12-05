@@ -25,7 +25,7 @@ En **Registrarse** se rellenan nombre, apellidos, correo y contraseña (mínimo 
 
 ### Iniciar sesión
 
-En **Iniciar sesión** se escriben el correo y la contraseña. Si la cuenta está desactivada, no deja entrar y lo dice. Al entrar, el alumno va a la portada y la administración al panel de administración. **Cerrar sesión** está en el menú.
+En **Iniciar sesión** se escriben el correo y la contraseña. Si la cuenta está desactivada, no deja entrar y lo dice. Al entrar, el alumno va a Mis matrículas y la administración al panel de administración. **Cerrar sesión** está en el menú.
 
 ![Inicio de sesión](img/login.jpg)
 

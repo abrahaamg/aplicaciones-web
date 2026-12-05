@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="img/favicon.ico">
+    <title>Matrículas | Administración | Centro de Formación</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <div id="navbar"></div>
+
+    <main id="contenido" class="container my-4 flex-grow-1">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+          <li class="breadcrumb-item"><a href="admin.html">Administración</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Matrículas</li>
+        </ol>
+      </nav>
+
+      <h1>Matrículas</h1>
+      <p>Consulta de las matrículas del centro y cancelación. Las matrículas no se borran.</p>
+
+      <form id="filtros" class="row g-3 mb-4" novalidate>
+        <div class="col-md-5">
+          <label for="filtro-curso" class="form-label">Curso</label>
+          <select class="form-select" id="filtro-curso">
+            <option value="">Todos los cursos</option>
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label for="filtro-alumno" class="form-label">Alumno</label>
+          <input type="search" class="form-control" id="filtro-alumno" maxlength="150" placeholder="Nombre o email" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="button" class="btn btn-outline-secondary w-100" id="limpiar-filtros">Limpiar</button>
+        </div>
+      </form>
+
+      <div id="lista-matriculas"></div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/comun.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/datos.js"></script>
+    <script src="js/admin-matriculas.js"></script>
+  </body>
+</html>

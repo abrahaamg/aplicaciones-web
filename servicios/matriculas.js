@@ -54,21 +54,40 @@ async function matricular(usuarioSesion, datos) {
     });
 }
 
+// Cancela una matrícula. Con idUsuario solo si es de ese alumno; sin él, la que sea (administración)
+async function cancelarMatricula(idTexto, idUsuario, mensajeNoExiste) {
+    const idMatricula = leerId(idTexto);
+    if (idMatricula === null) {
+        throw errorHttp(404, mensajeNoExiste);
+    }
+
+    if (await matriculas.cancelar(idMatricula, idUsuario) === 0) {
+        if (await matriculas.buscar(idMatricula, idUsuario)) {
+            throw errorHttp(409, 'Esta matrícula ya estaba cancelada.');
+        }
+        throw errorHttp(404, mensajeNoExiste);
+    }
+}
+
 async function cancelar(usuarioSesion, idTexto) {
     await comprobarAlumno(usuarioSesion);
 
     // La de otro alumno contesta igual que una que no existe: no se dice que existe
-    const idMatricula = leerId(idTexto);
-    if (idMatricula === null) {
-        throw errorHttp(404, 'No tienes esa matrícula.');
-    }
-
-    if (await matriculas.cancelar(idMatricula, usuarioSesion.id_usuario) === 0) {
-        if (await matriculas.buscarDeUsuario(idMatricula, usuarioSesion.id_usuario)) {
-            throw errorHttp(409, 'Esta matrícula ya estaba cancelada.');
-        }
-        throw errorHttp(404, 'No tienes esa matrícula.');
-    }
+    await cancelarMatricula(idTexto, usuarioSesion.id_usuario, 'No tienes esa matrícula.');
 }
 
-module.exports = { listarMias, matricular, cancelar };
+// Administración: ver todas las matrículas, con filtro por curso (id) y por alumno (nombre o email)
+async function listarTodas(filtros) {
+    const idCurso = filtros.curso === undefined || filtros.curso === '' ? null : leerId(filtros.curso);
+    if (idCurso === null && filtros.curso !== undefined && filtros.curso !== '') {
+        throw errorHttp(400, 'El curso no es válido.');
+    }
+    const alumno = typeof filtros.alumno === 'string' ? filtros.alumno.trim().slice(0, 150) : '';
+    return matriculas.listarTodas({ idCurso, alumno });
+}
+
+async function cancelarComoAdmin(idTexto) {
+    await cancelarMatricula(idTexto, null, 'No existe esa matrícula.');
+}
+
+module.exports = { listarMias, listarTodas, matricular, cancelar, cancelarComoAdmin };

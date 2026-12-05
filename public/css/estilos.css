@@ -495,6 +495,45 @@ a {
     color: var(--color-sobre-principal);
 }
 
+/* Restos del azul de Bootstrap: botones desactivados, contornos, insignias, casillas y sombras de foco */
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+    background-color: var(--color-principal-oscuro);
+    border-color: var(--color-principal-oscuro);
+    color: #ffffff;
+}
+
+.btn-outline-primary {
+    color: var(--color-principal);
+    border-color: var(--color-principal);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: var(--color-principal);
+    border-color: var(--color-principal);
+    color: var(--color-sobre-principal);
+}
+
+.bg-primary {
+    background-color: var(--color-principal-oscuro) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--color-principal);
+    border-color: var(--color-principal);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn:focus,
+.btn-check:focus + .btn {
+    border-color: var(--color-principal);
+    box-shadow: 0 0 0 0.25rem rgba(154, 27, 52, 0.25);
+}
+
 /* Docentes */
 
 .foto-docente {

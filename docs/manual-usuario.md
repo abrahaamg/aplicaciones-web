@@ -42,6 +42,10 @@ La opción **Administración** del menú solo aparece con una cuenta de administ
 
 ![Administración de cursos](img/admin-cursos.jpg)
 
+![Administración de docentes](img/admin-docentes.jpg)
+
+![Administración de aulas](img/admin-aulas.jpg)
+
 ## Accesibilidad
 
 En el menú hay un panel para elegir tema claro u oscuro, tamaño de letra, alto contraste y resaltar enlaces. En el móvil el menú se pliega en un botón. Todo se puede manejar con el teclado.

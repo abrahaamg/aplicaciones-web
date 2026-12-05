@@ -1,4 +1,3 @@
-// Consultas SQL tabla docentes
 
 const { pool } = require('../config/database');
 
@@ -18,7 +17,6 @@ async function listarCursosDeDocentes() {
     );
 }
 
-// conexion: la de la transacción si se llama desde una (ver datos/cursos.js)
 async function buscarPorId(idDocente, conexion = pool) {
     const docentes = await conexion.query(
         `SELECT id_docente, nombre, email, especialidad, telefono, foto, activo
@@ -28,7 +26,6 @@ async function buscarPorId(idDocente, conexion = pool) {
     return docentes[0] || null;
 }
 
-// Otro docente con ese correo (el correo es UNIQUE en la tabla). Al editar no cuenta el propio.
 async function existeEmail(email, idDocenteExcluido = 0) {
     const filas = await pool.query(
         'SELECT 1 FROM docentes WHERE email = ? AND id_docente <> ? LIMIT 1',
@@ -37,7 +34,6 @@ async function existeEmail(email, idDocenteExcluido = 0) {
     return filas.length > 0;
 }
 
-// docente.id_docente solo llega al importar un JSON; si es null, MariaDB pone el siguiente número
 async function crear(docente) {
     const resultado = await pool.query(
         `INSERT INTO docentes (id_docente, nombre, email, especialidad, telefono, foto, activo)
@@ -67,7 +63,6 @@ async function listarCursosDeDocente(idDocente) {
     );
 }
 
-// Devuelve cuántas filas ha borrado (0 si el docente no existía)
 async function borrar(idDocente) {
     const resultado = await pool.query('DELETE FROM docentes WHERE id_docente = ?', [idDocente]);
     return resultado.affectedRows;

@@ -1,5 +1,4 @@
-// Rutas auth: registro, inicio y cierre de sesion
-// La sesión del servidor guarda { id_usuario, nombre, correo, rol }
+// La sesión guarda { id_usuario, nombre, correo, rol }
 
 const express = require('express');
 const servicioAuth = require('../servicios/auth');

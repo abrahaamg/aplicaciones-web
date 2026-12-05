@@ -1,5 +1,4 @@
-// Cursos: validación de lo que llega y reglas de negocio. Todo se comprueba aquí aunque el
-// formulario de admin.js ya lo haya mirado, porque a la API se le puede llamar sin pasar por él.
+// Validación y reglas de los cursos. Se repite todo en el servidor por si llaman a la API a mano
 
 const fs = require('fs');
 const path = require('path');
@@ -11,12 +10,10 @@ const { errorHttp } = require('../middlewares/errores');
 const ESTADOS = ['activo', 'inactivo'];
 const LIMITES = { nombre: 100, descripcion: 500, horario: 100 };
 
-// La imagen es una ruta (regla 8 del SQL del profe), pero no la que quiera el navegador:
-// solo un fichero que ya esté en public/img/cursos.
+// Regla 8 del SQL del profe: la imagen es una ruta y solo de un fichero que ya exista en public/img/cursos
 const CARPETA_IMAGENES = path.join(__dirname, '..', 'public', 'img', 'cursos');
 const FORMATO_IMAGEN = /^img\/cursos\/([\w-]+\.(?:png|jpe?g|webp))$/;
 
-// Fecha de hoy del servidor como '2026-12-01'
 function fechaDeHoy() {
     const hoy = new Date();
     return hoy.getFullYear() + '-' +
@@ -24,21 +21,19 @@ function fechaDeHoy() {
         String(hoy.getDate()).padStart(2, '0');
 }
 
-// '2026-02-30' tiene buena pinta pero no existe: se comprueba que el día sea de verdad
+// '2026-02-30' parece válida pero no existe
 function esFecha(texto) {
     if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
     const fecha = new Date(texto + 'T00:00:00Z');
     return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(texto);
 }
 
-// Un id que llega en el cuerpo: número entero mayor que 0 (también vale '3')
 function leerId(valor) {
     if (typeof valor !== 'number' && typeof valor !== 'string') return null;
     const numero = Number(valor);
     return Number.isInteger(numero) && numero > 0 ? numero : null;
 }
 
-// El :id de la dirección. Si no es un número, ese curso no existe.
 function leerIdCurso(texto) {
     if (!/^\d{1,10}$/.test(texto) || Number(texto) === 0) {
         throw errorHttp(404, 'No existe ese curso.');
@@ -50,14 +45,12 @@ function textoLimpio(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
 
-// Se compara con la lista de ficheros y no con existsSync: en Windows existsSync no distingue
-// mayúsculas, y 'Curso01.png' pasaría aunque en Linux esa imagen no se encuentre.
+// Se compara con la lista de ficheros porque existsSync en Windows no distingue mayúsculas
 function imagenValida(imagen) {
     const partes = FORMATO_IMAGEN.exec(imagen);
     return partes !== null && fs.readdirSync(CARPETA_IMAGENES).includes(partes[1]);
 }
 
-// Comprueba el formato de cada campo y devuelve el curso limpio. Si algo está mal, 400.
 function validarCurso(datos) {
     if (datos === null || typeof datos !== 'object' || Array.isArray(datos)) {
         throw errorHttp(400, 'Revisa los datos del curso.');
@@ -65,7 +58,7 @@ function validarCurso(datos) {
 
     const curso = {
         nombre: textoLimpio(datos.nombre),
-        // Vacíos se guardan como NULL (la tabla lo permite); si son obligatorios lo mira comprobarReglas
+        // vacío = NULL; si es obligatorio lo mira comprobarReglas
         descripcion: textoLimpio(datos.descripcion) || null,
         id_docente: leerId(datos.id_docente),
         id_aula: leerId(datos.id_aula),
@@ -104,17 +97,14 @@ function validarCurso(datos) {
     return curso;
 }
 
-// Reglas que necesitan mirar la base. "actual" es el curso tal y como está guardado (null al crear):
-// lo que no cambia al editar no se vuelve a exigir (un docente que se dio de baja después,
-// una fecha de inicio que ya ha pasado...).
-// conexion es la de la transacción de datos/cursos.js (al crear y al editar).
+// Reglas que necesitan la base. Lo que no cambia al editar no se vuelve a exigir (docente dado de baja, fecha ya pasada...)
 async function comprobarReglas(curso, actual, idCurso, conexion) {
     const cambia = (campo) => actual === null || actual[campo] !== curso[campo];
 
     if (cambia('fecha_inicio') && curso.fecha_inicio < fechaDeHoy()) {
         throw errorHttp(400, 'La fecha de inicio no puede ser anterior a hoy.');
     }
-    // Obligatorios, salvo en un curso que ya los tenía vacíos (la tabla deja NULL) y no se tocan
+    // obligatorios, salvo en cursos que ya los tenían vacíos
     if (curso.descripcion === null && cambia('descripcion')) {
         throw errorHttp(400, 'La descripción es obligatoria.');
     }
@@ -123,8 +113,7 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
     }
 
     const docente = await docentes.buscarPorId(curso.id_docente, conexion);
-    // Con el aula bloqueada (conexion es siempre la de una transacción) nadie le baja la capacidad
-    // ni la borra hasta que se guarde el curso
+    // el aula queda bloqueada hasta guardar: nadie le baja la capacidad ni la borra
     const aula = await aulas.buscarPorId(curso.id_aula, conexion, true);
     const repetido = await cursos.existeNombre(curso.nombre, idCurso, conexion);
 
@@ -143,9 +132,7 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
     if (cambia('id_aula') && aula.estado !== 'activa') {
         throw errorHttp(409, 'El aula ' + aula.nombre + ' está inactiva: elige otra.');
     }
-    // Regla 10 del SQL del profe: no se ofrecen más plazas de las que caben en el aula.
-    // Solo si cambian el aula o las plazas: si luego bajan la capacidad del aula, el curso
-    // tiene que poder editarse o desactivarse igual.
+    // Regla 10 del SQL del profe. Solo si cambian aula o plazas, para poder editar un curso aunque luego hayan bajado la capacidad
     if ((cambia('id_aula') || cambia('plazas')) && curso.plazas > aula.capacidad) {
         throw errorHttp(409, 'En el aula ' + aula.nombre + ' caben ' + aula.capacidad +
             ' personas: el curso no puede tener más plazas.');
@@ -164,16 +151,15 @@ async function ver(idTexto) {
     return curso;
 }
 
-// Errores de MariaDB que pueden salir si otro administrador cambia algo justo a la vez
 async function avisarSiChocan(promesa) {
     try {
         return await promesa;
     } catch (error) {
-        // 1452: el docente o el aula se han borrado entre la comprobación y el guardado
+        // error 1452: docente o aula borrados entre comprobar y guardar
         if (error.errno === 1452) {
             throw errorHttp(409, 'El docente o el aula elegidos ya no existen. Recarga la página.');
         }
-        // 1213: dos cambios a la vez se bloqueaban el uno al otro y MariaDB ha deshecho este
+        // error 1213: dos cambios a la vez, MariaDB deshace uno
         if (error.errno === 1213) {
             throw errorHttp(409, 'Otro administrador estaba cambiando lo mismo a la vez. Inténtalo de nuevo.');
         }
@@ -181,7 +167,7 @@ async function avisarSiChocan(promesa) {
     }
 }
 
-// idImportado solo se pasa al importar un JSON, para que el curso conserve su número
+// idImportado: solo al importar un JSON
 async function crear(datos, idImportado = null) {
     const curso = { ...validarCurso(datos), id_curso: idImportado };
     const idCurso = await avisarSiChocan(cursos.crear(curso, (conexion) => comprobarReglas(curso, null, 0, conexion)));
@@ -206,8 +192,7 @@ async function editar(idTexto, datos) {
     return cursos.buscarPorId(idCurso);
 }
 
-// Un curso con matrículas no se borra, aunque estén todas canceladas (la base no lo deja):
-// se desactiva en su lugar.
+// con matrículas (aunque estén canceladas) no se borra: se desactiva
 const MENSAJE_CON_MATRICULAS = 'Este curso tiene matrículas (aunque estén canceladas) y no se puede borrar. Puedes desactivarlo.';
 
 async function borrar(idTexto) {
@@ -221,7 +206,7 @@ async function borrar(idTexto) {
             throw errorHttp(404, 'No existe ese curso.');
         }
     } catch (error) {
-        // Alguien se ha matriculado justo entre la comprobación y el borrado: lo para la clave ajena
+        // error 1451: se han matriculado justo antes de borrar
         if (error.errno === 1451) {
             throw errorHttp(409, MENSAJE_CON_MATRICULAS);
         }

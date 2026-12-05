@@ -1,4 +1,4 @@
-// Cifras de la portada: se cuentan a partir de los datos del servidor, no se escriben a mano.
+// Cifras de la portada, calculadas con los datos del servidor
 
 async function mostrarCifras() {
     let cursos, docentes, aulas;

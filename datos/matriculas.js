@@ -1,8 +1,6 @@
-// Consultas SQL tabla matriculas
 
 const { pool } = require('../config/database');
 
-// Las matrículas de un alumno con los datos del curso, las activas primero y después las más recientes
 async function listarDeUsuario(idUsuario) {
     return pool.query(
         `SELECT m.id_matricula, m.id_curso, m.fecha_matricula, m.estado,
@@ -15,8 +13,7 @@ async function listarDeUsuario(idUsuario) {
     );
 }
 
-// Matricula a un alumno en un curso o reactiva su matricula cancelada
-// Editar el curso lo bloquea para que no se puedan bajar las plazas mientras haces la matricula
+// Matricula o reactiva una cancelada. Bloquea el curso para que no bajen las plazas ni se llene mientras tanto
 async function matricular(idUsuario, idCurso, comprobar) {
     const conexion = await pool.getConnection();
     try {
@@ -62,7 +59,6 @@ async function matricular(idUsuario, idCurso, comprobar) {
     }
 }
 
-// Todas las matrículas con alumno y curso, filtradas por curso y/o por nombre o email del alumno
 async function listarTodas({ idCurso, alumno }) {
     const condiciones = [];
     const valores = [];
@@ -87,7 +83,6 @@ async function listarTodas({ idCurso, alumno }) {
     );
 }
 
-// Con idUsuario solo cancela si la matrícula es de ese alumno; sin él, la que sea (administración)
 async function cancelar(idMatricula, idUsuario = null) {
     const resultado = await pool.query(
         `UPDATE matriculas SET estado = 'cancelada'

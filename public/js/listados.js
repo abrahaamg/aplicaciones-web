@@ -1,5 +1,4 @@
-// Listados de docentes y de aulas: una tarjeta por cada uno con los cursos que tiene.
-// La página dice qué listado quiere con data-listado="docentes" o "aulas" en el contenedor.
+// Listados de docentes y aulas (data-listado="docentes" o "aulas" en el contenedor)
 
 const contenedorListado = document.getElementById('listado');
 
@@ -10,7 +9,6 @@ function crearElementoListado(etiqueta, clase, texto) {
     return elemento;
 }
 
-// Mensaje para cuando esta cargando o vacio
 function mostrarMensajeListado(texto) {
     contenedorListado.replaceChildren(crearElementoListado('p', 'col-12 text-muted', texto));
 }
@@ -97,7 +95,6 @@ function crearTarjetaDocente(docente) {
     return columna;
 }
 
-// Sin foto sale el tipico icono de persona
 function crearFotoDocente(docente) {
     const icono = crearElementoListado('i', 'bi bi-person-circle fs-1 text-secondary', '');
     icono.setAttribute('aria-hidden', 'true');

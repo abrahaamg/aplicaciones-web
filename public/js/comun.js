@@ -1,12 +1,9 @@
-// Código compartido por todas las páginas. Se carga después de Bootstrap
-// y antes del JS propio de cada página.
+// Código compartido por todas las páginas
 
 const CLAVE_PREFERENCIAS = 'preferencias';
-// Copia de la sesión del servidor ({ correo, nombre, rol }) para pintar el menú sin esperar.
-// Solo sirve para enseñar u ocultar cosas: quien decide de verdad es la sesión del servidor.
+// Copia de la sesión del servidor para pintar el menú sin esperar. Solo muestra u oculta cosas: decide el servidor
 const CLAVE_SESION = 'sesion';
 
-// Usuario con la sesión iniciada ({ correo, nombre, rol }) o null si no hay nadie
 function leerSesion() {
     try {
         return JSON.parse(localStorage.getItem(CLAVE_SESION));
@@ -15,13 +12,11 @@ function leerSesion() {
     }
 }
 
-// Manda al login y le dice a qué página volver después de entrar
 function irAlLogin() {
     const pagina = location.pathname.split('/').pop() || 'index.html';
     location.replace('login.html?volver=' + encodeURIComponent(pagina));
 }
 
-// Para las páginas que necesitan sesión: si no la hay, al login. Devuelve true si se puede seguir.
 function exigirSesion() {
     if (leerSesion() === null) {
         irAlLogin();
@@ -30,13 +25,11 @@ function exigirSesion() {
     return true;
 }
 
-// true si quien tiene la sesión iniciada es administrador
 function esAdmin() {
     const sesion = leerSesion();
     return sesion !== null && sesion.rol === 'admin';
 }
 
-// Guarda al usuario como sesión iniciada (sin la contraseña). Devuelve false si no se pudo.
 function iniciarSesion(usuario) {
     try {
         localStorage.setItem(CLAVE_SESION, JSON.stringify({
@@ -59,7 +52,6 @@ function cerrarSesion() {
     }
 }
 
-// Pregunta al servidor quien tiene la sesion iniciada y actualiza localStorage
 async function sincronizarSesion() {
     try {
         const respuesta = await fetch('/api/auth/sesion', { headers: { Accept: 'application/json' } });
@@ -78,10 +70,7 @@ async function sincronizarSesion() {
     }
 }
 
-// ===== Preferencias de accesibilidad =====
-// Se guardan en localStorage (el esquema del profe no tiene tabla para esto), por ejemplo
-// { "tema": "oscuro", "fuente": "grande", "contraste": true, "enlaces": false }.
-// Se cambian en el panel de accesibilidad (modal del menú) y se aplican en todas las páginas con clases en <html>.
+// ===== Preferencias de accesibilidad (en localStorage) =====
 
 const PREFERENCIAS_POR_DEFECTO = { tema: 'claro', fuente: 'normal', contraste: false, enlaces: false };
 const VALORES_PREFERENCIAS = {
@@ -89,16 +78,13 @@ const VALORES_PREFERENCIAS = {
     fuente: ['normal', 'grande', 'muy-grande']
 };
 
-// El modo oscuro del sistema (Mac, Windows, móvil), para el tema "Como el sistema"
 const SISTEMA_OSCURO = window.matchMedia('(prefers-color-scheme: dark)');
 
-// Devuelve las preferencias guardadas. Lo que falte o tenga un valor raro se queda por defecto.
 function leerPreferencias() {
     let guardadas = {};
     try {
         guardadas = JSON.parse(localStorage.getItem(CLAVE_PREFERENCIAS)) || {};
     } catch {
-        // Si lo guardado está roto o el navegador no deja leerlo, se quedan las de por defecto
     }
 
     const preferencias = { ...PREFERENCIAS_POR_DEFECTO };
@@ -120,7 +106,6 @@ function guardarPreferencias(preferencias) {
     }
 }
 
-// Pone en <html> las clases de las preferencias. Sin parámetro aplica las guardadas.
 function aplicarPreferencias(preferencias = leerPreferencias()) {
     const oscuro = preferencias.tema === 'oscuro' || (preferencias.tema === 'sistema' && SISTEMA_OSCURO.matches);
 
@@ -134,7 +119,6 @@ function aplicarPreferencias(preferencias = leerPreferencias()) {
 
 aplicarPreferencias();
 
-// Si cambia el modo del sistema con la página abierta, el tema "Como el sistema" lo sigue
 SISTEMA_OSCURO.addEventListener('change', function () {
     aplicarPreferencias();
 });
@@ -146,10 +130,7 @@ window.addEventListener('storage', function (event) {
     }
 });
 
-// Enseña un aviso de Bootstrap flotando sobre la página, arriba y centrado,
-// para verlo aunque se haya bajado con el scroll. No oscurece el resto.
-// tipo: 'danger' (por defecto), 'success', 'warning' o 'info'.
-// Los de éxito se quitan solos a los 5 segundos; los demás esperan a que se cierren.
+// Aviso flotante de Bootstrap. Los de éxito se quitan a los 5 segundos
 function mostrarAlerta(mensaje, tipo = 'danger') {
     let contenedor = document.getElementById('avisos');
     if (!contenedor) {
@@ -180,12 +161,8 @@ function mostrarAlerta(mensaje, tipo = 'danger') {
     }
 }
 
-// Pide confirmación con una ventana modal de Bootstrap antes de hacer algo.
-// Devuelve una promesa: true si se pulsa el botón de confirmar y false si se cierra o se cancela.
-// tipo es el color del botón: 'primary' (por defecto), 'danger', 'warning'...
-//     if (await confirmar({ titulo: 'Borrar curso', mensaje: '¿Seguro?', textoBoton: 'Borrar', tipo: 'danger' })) { ... }
-// Si ya hay una ventana abierta (doble clic, Enter dos veces), la segunda llamada contesta false
-// enseguida: si no, un solo clic en el botón confirmaría las dos y la acción se haría dos veces.
+// Ventana modal de confirmación: devuelve true si se confirma. Si ya hay una abierta contesta false,
+// para que un doble clic no ejecute la acción dos veces
 let confirmacionAbierta = false;
 
 function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }) {
@@ -257,7 +234,6 @@ function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }
             ventana.hide();
         }
         boton.addEventListener('click', alPulsar);
-        // Se contesta cuando ya se ha cerrado del todo, para poder abrir otra justo después
         modal.addEventListener('hidden.bs.modal', function () {
             boton.removeEventListener('click', alPulsar);
             confirmacionAbierta = false;
@@ -268,12 +244,7 @@ function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }
     });
 }
 
-// Pide datos a la API del servidor. Todas las páginas usan esta función en vez de su propio fetch.
-// Manda y recibe JSON. Devuelve lo que conteste el servidor (null si no contesta nada).
-// Si algo falla, enseña el mensaje con mostrarAlerta y lanza el error, para que la página
-// pueda reaccionar (volver a activar un botón, por ejemplo). error.estado lleva el código HTTP.
-//     const cursos = await pedirApi('/api/cursos');
-//     await pedirApi('/api/matriculas', { metodo: 'POST', datos: { id_curso: 3 } });
+// Todas las páginas piden datos con esto. Si falla enseña el aviso y lanza el error (error.estado lleva el código HTTP)
 async function pedirApi(url, { metodo = 'GET', datos } = {}) {
     const opciones = { method: metodo, headers: { Accept: 'application/json' } };
     if (datos !== undefined) {
@@ -289,12 +260,10 @@ async function pedirApi(url, { metodo = 'GET', datos } = {}) {
         throw error;
     }
 
-    // Si la respuesta no es en JSON se queda en null
     let cuerpo = null;
     try {
         cuerpo = await respuesta.json();
     } catch {
-        // No era JSON
     }
 
     if (!respuesta.ok) {

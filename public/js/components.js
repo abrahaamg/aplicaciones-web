@@ -1,8 +1,5 @@
-// Mete la cabecera y el pie comunes en cada página.
-// Necesita servidor (npm start): abriendo el HTML con doble clic, fetch no puede leer los ficheros.
+// Mete el menú y el pie comunes en cada página (hace falta el servidor: con doble clic fetch no lee ficheros)
 
-// Trae un trozo de HTML de components/ y lo pone dentro del contenedor indicado.
-// Devuelve true si se cargó y false si no (en ese caso deja un aviso en su sitio).
 async function cargarComponente(idContenedor, ruta) {
     const contenedor = document.getElementById(idContenedor);
     try {
@@ -23,11 +20,9 @@ async function cargarComponente(idContenedor, ruta) {
     }
 }
 
-// Resalta en el menú la página en la que estamos
 function marcarPaginaActual() {
     let paginaActual = location.pathname.split('/').pop() || 'index.html';
 
-    // El detalle de un curso no está en el menú: se resalta "Cursos"
     if (paginaActual === 'curso.html') {
         paginaActual = 'cursos.html';
     }
@@ -40,8 +35,6 @@ function marcarPaginaActual() {
     });
 }
 
-// Enseña u oculta las partes del menú según haya sesión y según el rol.
-// Es solo para no enseñar enlaces que no sirven: quien comprueba de verdad es el servidor.
 function mostrarEnlacesDeSesion() {
     const sesion = leerSesion();
     const visibles = {
@@ -58,7 +51,6 @@ function mostrarEnlacesDeSesion() {
     });
 }
 
-// Cierra sesion en el servidor y la copia del navegador
 function prepararCerrarSesion() {
     const botonCerrarSesion = document.getElementById('boton-cerrar-sesion');
     if (!botonCerrarSesion) return;
@@ -76,8 +68,6 @@ function prepararCerrarSesion() {
     });
 }
 
-// Panel de accesibilidad (el modal de navbar.html): cada cambio se aplica al momento y se guarda.
-// Leer, guardar y aplicar las preferencias está en comun.js.
 function prepararPanelAccesibilidad() {
     const formulario = document.getElementById('formulario-accesibilidad');
     if (!formulario) return;
@@ -90,7 +80,6 @@ function prepararPanelAccesibilidad() {
         formulario.elements.enlaces.checked = preferencias.enlaces;
     }
 
-    // Se aplican aunque no se puedan guardar: así al menos valen para esta página
     function cambiar(preferencias, mensaje) {
         aplicarPreferencias(preferencias);
         if (guardarPreferencias(preferencias)) {
@@ -122,8 +111,6 @@ function prepararPanelAccesibilidad() {
     });
 }
 
-// Modo desarrollo: se enciende con ?dev=1 en la dirección y se apaga con ?dev=0.
-// Mientras está encendido, cada página carga js/dev.js con atajos para probar.
 function cargarModoDev() {
     const parametro = new URLSearchParams(location.search).get('dev');
     try {
@@ -139,7 +126,6 @@ function cargarModoDev() {
     document.body.append(script);
 }
 
-// Lo primero que se alcanza con el tabulador: salta el menú y va al contenido de la página
 function crearEnlaceSaltar() {
     const enlace = document.createElement('a');
     enlace.className = 'enlace-saltar btn btn-primary';

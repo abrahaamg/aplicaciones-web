@@ -17,7 +17,6 @@ function crearElemento(etiqueta, clase, texto) {
     return elemento;
 }
 
-// La barra es decorativa: el número va siempre escrito al lado
 function crearBarra(porcentaje) {
     const fondo = crearElemento('div', 'barra-estadistica');
     fondo.setAttribute('aria-hidden', 'true');

@@ -1,12 +1,10 @@
-// Importar datos: lee en el navegador los ficheros JSON elegidos, comprueba que son listas y los
-// manda juntos a POST /api/importar. El servidor valida cada registro y contesta con un resumen.
+// Importar datos: lee los JSON elegidos y los manda juntos a POST /api/importar
 
 const TIPOS_IMPORTAR = [
     { clave: 'docentes', titulo: 'Docentes' },
     { clave: 'aulas', titulo: 'Aulas' },
     { clave: 'cursos', titulo: 'Cursos' }
 ];
-// El servidor no acepta peticiones de más de 100 KB: se deja un margen
 const TAMANO_MAXIMO = 90 * 1024;
 
 const formImportar = document.getElementById('formulario-importar');
@@ -18,7 +16,6 @@ function marcarFichero(campo, mensaje) {
     document.getElementById('error-' + campo.id).textContent = mensaje;
 }
 
-// Lee un fichero y devuelve la lista que contiene. Si no vale, lanza un error con el motivo.
 async function leerLista(fichero) {
     let datos;
     try {
@@ -32,7 +29,6 @@ async function leerLista(fichero) {
     return datos;
 }
 
-// Lee los ficheros elegidos. Devuelve { docentes: [...], ... } o null si alguno está mal (y lo marca).
 async function leerFicheros() {
     const datos = {};
     let correcto = true;
@@ -71,7 +67,6 @@ function crearCelda(etiqueta, texto) {
     return celda;
 }
 
-// Tabla con lo que ha pasado con cada tipo y, debajo, la lista de registros descartados y por qué
 function pintarResumen({ resumen, errores }) {
     const titulo = document.createElement('h2');
     titulo.textContent = 'Resultado de la importación';
@@ -154,7 +149,6 @@ formImportar.addEventListener('submit', async function (event) {
         pintarResumen(await pedirApi('/api/importar', { metodo: 'POST', datos }));
         mostrarAlerta('Importación terminada.', 'success');
     } catch {
-        // pedirApi ya ha enseñado el error
     } finally {
         botonImportar.disabled = false;
     }

@@ -1,4 +1,3 @@
-// Consultas SQL tabla aulas
 
 const { pool } = require('../config/database');
 
@@ -16,8 +15,7 @@ async function listarCursosDeAulas() {
     );
 }
 
-// Cursos de un aula, el de más plazas primero (es el que limita cuánto puede bajar la capacidad).
-// bloquear: dentro de una transacción, que nadie cambie las plazas de esos cursos hasta que acabe.
+// El curso con más plazas primero: es el que limita cuánto se puede bajar la capacidad
 async function listarCursosDeAula(idAula, conexion = pool, bloquear = false) {
     return conexion.query(
         `SELECT id_curso, nombre, plazas, estado
@@ -28,8 +26,7 @@ async function listarCursosDeAula(idAula, conexion = pool, bloquear = false) {
     );
 }
 
-// conexion: la de la transacción si se llama desde una (ver datos/cursos.js)
-// bloquear: dentro de una transacción, que nadie cambie ni borre el aula hasta que acabe
+// bloquear = LOCK IN SHARE MODE, para usarlo dentro de una transacción
 async function buscarPorId(idAula, conexion = pool, bloquear = false) {
     const aulas = await conexion.query(
         'SELECT ' + COLUMNAS_AULA + ' FROM aulas WHERE id_aula = ?' + (bloquear ? ' LOCK IN SHARE MODE' : ''),
@@ -38,8 +35,7 @@ async function buscarPorId(idAula, conexion = pool, bloquear = false) {
     return aulas[0] || null;
 }
 
-// Otra aula con el mismo nombre (MariaDB ya compara sin mayúsculas ni tildes por el utf8mb4_unicode_ci).
-// Al editar se pasa el id de la propia aula para que no cuente.
+// el nombre se compara sin mayúsculas ni tildes por el collation
 async function existeNombre(nombre, idAulaExcluida = 0, conexion = pool) {
     const filas = await conexion.query(
         'SELECT 1 FROM aulas WHERE nombre = ? AND id_aula <> ? LIMIT 1',
@@ -48,12 +44,8 @@ async function existeNombre(nombre, idAulaExcluida = 0, conexion = pool) {
     return filas.length > 0;
 }
 
-// La tabla no tiene UNIQUE en el nombre (y no se puede cambiar), así que dos altas o ediciones
-// a la vez podrían colar el mismo nombre: las dos miran, no lo ven y las dos guardan.
-// Para que no pase, crear y editar van de una en una: en una transacción que empieza bloqueando
-// todas las aulas (FOR UPDATE). La siguiente espera a que esta termine y ya ve lo que ha guardado.
-// La tabla es pequeña y cada cambio dura milisegundos, así que la espera no se nota.
-// trabajo(conexion) se hace dentro de la transacción y con la misma conexión.
+// La tabla no tiene UNIQUE en el nombre y no se puede tocar, así que crear y editar van de una en una:
+// la transacción bloquea todas las aulas (FOR UPDATE) y la siguiente espera. La tabla es pequeña y no se nota
 async function enExclusiva(trabajo) {
     const conexion = await pool.getConnection();
     try {
@@ -70,8 +62,6 @@ async function enExclusiva(trabajo) {
     }
 }
 
-// comprobar(conexion) mira las reglas dentro de la transacción y lanza un error si no se puede.
-// aula.id_aula solo llega al importar un JSON; si es null, MariaDB pone el siguiente número.
 async function crear(aula, comprobar) {
     return enExclusiva(async (conexion) => {
         await comprobar(conexion);
@@ -84,10 +74,7 @@ async function crear(aula, comprobar) {
     });
 }
 
-// Edita un aula sin dejar su capacidad por debajo de las plazas de sus cursos.
-// Va con enExclusiva: mientras dura, el aula y sus cursos están bloqueados y nadie puede ponerle
-// un curso, subir las plazas de uno ni cambiarla entre comprobar y guardar.
-// comprobar(conexion, actual, cursosDelAula) recibe el aula como está ahora y lanza un error si no se puede.
+// Con enExclusiva el aula y sus cursos quedan bloqueados mientras se comprueba y se guarda, para que no le pongan un curso ni suban plazas por medio
 async function actualizar(idAula, aula, comprobar) {
     await enExclusiva(async (conexion) => {
         const actual = await buscarPorId(idAula, conexion);
@@ -102,7 +89,6 @@ async function actualizar(idAula, aula, comprobar) {
     });
 }
 
-// Devuelve cuántas filas ha borrado (0 si el aula no existía)
 async function borrar(idAula) {
     const resultado = await pool.query('DELETE FROM aulas WHERE id_aula = ?', [idAula]);
     return resultado.affectedRows;

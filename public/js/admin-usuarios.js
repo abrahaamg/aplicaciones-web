@@ -1,5 +1,4 @@
-// Usuarios para administración (/api/usuarios): buscar, editar y activar o desactivar.
-// Lo que se comprueba aquí es para avisar antes; el servidor lo vuelve a comprobar todo.
+// Usuarios en administración: buscar, editar y activar o desactivar
 
 const listaUsuarios = document.getElementById('lista-usuarios');
 const resumenUsuarios = document.getElementById('resumen-usuarios');
@@ -28,9 +27,7 @@ if (!accesoPermitido) {
 }
 
 let usuarios = [];
-// El usuario que se está editando, o null
 let editando = null;
-// Búsqueda vigente: se conserva al recargar después de editar o desactivar
 let busqueda = '';
 
 function formatearFechaRegistro(texto) {
@@ -45,7 +42,6 @@ function crearCelda(texto) {
     return celda;
 }
 
-// Etiqueta con texto para el rol y el estado
 function crearCeldaInsignia(texto, clase) {
     const celda = document.createElement('td');
     const insignia = document.createElement('span');
@@ -107,7 +103,6 @@ async function cargarUsuarios() {
     }
     mostrarUsuarios();
 }
-
 
 function abrirEdicion(usuario) {
     editando = usuario;
@@ -207,7 +202,6 @@ async function cambiarEstado(usuario, boton) {
     mostrarAlerta('Usuario "' + usuario.nombre + '" ' + (activar ? 'activado.' : 'desactivado.'), 'success');
     await cargarUsuarios();
 }
-
 
 if (accesoPermitido) {
     formularioBusqueda.addEventListener('submit', function (event) {

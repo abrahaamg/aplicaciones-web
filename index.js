@@ -16,7 +16,6 @@ if (!process.env.SESSION_SECRET) {
     process.exit(1);
 }
 
-// Middleware
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -26,18 +25,15 @@ app.use(session({
     saveUninitialized: false
 }));
 
-// Ficheros estáticos (HTML, CSS, JS, imágenes). Las páginas privadas se comprueban antes.
+// protegerPaginas va antes para que las páginas privadas no se sirvan sin sesión
 app.use(protegerPaginas);
 app.use(express.static(path.join(__dirname, 'public')));
 
-// API contesta en JSON
 app.use('/api', require('./routes'));
 
-// Errores al final
 app.use(noEncontrado);
 app.use(manejarErrores);
 
-// Servidor
 app.listen(PORT, () => {
     console.log(`Centro de Formación en http://localhost:${PORT}`);
     comprobarConexion();

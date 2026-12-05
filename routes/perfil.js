@@ -1,5 +1,4 @@
-// Rutas perfil: ver y cambiar los datos de quien tiene la sesión iniciada.
-// El usuario sale siempre de req.session.usuario, así nadie puede tocar el perfil de otro.
+// El usuario sale siempre de la sesión: así nadie toca el perfil de otro
 
 const express = require('express');
 const servicioPerfil = require('../servicios/perfil');
@@ -20,7 +19,7 @@ router.get('/', async (req, res, next) => {
 router.put('/', async (req, res, next) => {
     try {
         const perfil = await servicioPerfil.cambiarNombre(req.session.usuario.id_usuario, req.body);
-        // La sesión también guarda el nombre (lo lee /api/auth/sesion para pintar el menú)
+        // el menú lee el nombre de la sesión
         req.session.usuario.nombre = perfil.nombre;
         res.json(perfil);
     } catch (error) {

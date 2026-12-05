@@ -1,4 +1,4 @@
-// Rutas aulas: consultar es público; crear, editar y borrar, solo administración
+// Consultar es público; crear, editar y borrar, solo admin
 
 const express = require('express');
 const servicioAulas = require('../servicios/aulas');

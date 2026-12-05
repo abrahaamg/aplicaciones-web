@@ -1,10 +1,9 @@
-// Catálogo de cursos: pide los cursos al servidor y pinta una tarjeta por cada uno.
+// Catálogo de cursos
 
 const contenedorCursos = document.getElementById('lista-cursos');
 const cajaBusqueda = document.getElementById('buscar-curso');
 let cursos = [];
 
-// Crea un elemento con su clase y su texto
 function crearElemento(etiqueta, clase, texto) {
     const elemento = document.createElement(etiqueta);
     elemento.className = clase;
@@ -19,13 +18,11 @@ function crearTarjeta(curso) {
     const tarjeta = document.createElement('article');
     tarjeta.className = 'card h-100';
 
-    // Sin imagen no se pinta nada: un src vacío saldría como imagen rota
     if (curso.imagen) {
         const imagen = document.createElement('img');
         imagen.className = 'card-img-top';
         imagen.src = curso.imagen;
         imagen.alt = '';
-        // Si el fichero no existe, se quita la imagen en vez de enseñarla rota
         imagen.addEventListener('error', function () {
             imagen.remove();
         });
@@ -63,7 +60,6 @@ function crearTarjeta(curso) {
     return columna;
 }
 
-// Vacía el contenedor y pinta la lista que se le pase
 function pintarCursos(lista, mensajeVacio = 'Todavía no hay cursos.') {
     if (lista.length === 0) {
         const aviso = crearElemento('p', 'alert alert-info', mensajeVacio);
@@ -88,7 +84,6 @@ async function cargarCatalogo() {
     filtrarCursos();
 }
 
-// Buscador: pinta solo los cursos cuyo nombre o descripción contienen lo escrito
 function filtrarCursos() {
     const texto = normalizarTexto(cajaBusqueda.value.trim());
     if (texto === '') {

@@ -1,4 +1,4 @@
-// Rutas docentes: consultar es público; crear, editar y borrar, solo administración
+// Consultar es público; crear, editar y borrar, solo admin
 
 const express = require('express');
 const servicioDocentes = require('../servicios/docentes');
@@ -14,7 +14,7 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-// Antes de /:id para que "fotos" no se tome por un id
+// Va antes de /:id para que "fotos" no se tome por un id
 router.get('/fotos', exigirAdmin, (req, res, next) => {
     try {
         res.json(servicioDocentes.listarFotos());

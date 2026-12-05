@@ -1,5 +1,4 @@
-// Docentes: consulta, alta, edición y borrado. Todo se comprueba aquí aunque venga de un fichero
-// (importación desde JSON) o de un formulario, porque a la API se le puede llamar sin pasar por él.
+// Validación y reglas de los docentes (también las usa la importación de JSON)
 
 const fs = require('fs');
 const path = require('path');
@@ -10,11 +9,10 @@ const LIMITES = { nombre: 100, email: 150, especialidad: 100, telefono: 20 };
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORMATO_TELEFONO = /^[\d\s+()-]+$/;
 
-// La foto es una ruta (regla 8 del SQL del profe), pero solo de un fichero que ya esté en public/img/docentes
+// Regla 8 del SQL del profe: la foto es una ruta y solo de un fichero que ya exista en public/img/docentes
 const CARPETA_FOTOS = path.join(__dirname, '..', 'public', 'img', 'docentes');
 const FORMATO_FOTO = /^img\/docentes\/([\w-]+\.(?:png|jpe?g|webp))$/;
 
-// Cada docente con su lista de cursos
 async function listarConCursos() {
     const [listaDocentes, cursos] = await Promise.all([
         docentes.listar(),
@@ -32,20 +30,19 @@ function textoLimpio(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
 
-// Se compara con la lista de ficheros y no con existsSync: en Windows existsSync no distingue mayúsculas
+// Se compara con la lista de ficheros porque existsSync en Windows no distingue mayúsculas
 function fotoValida(foto) {
     const partes = FORMATO_FOTO.exec(foto);
     return partes !== null && fs.readdirSync(CARPETA_FOTOS).includes(partes[1]);
 }
 
-// activo puede llegar como true/false o como 1/0 (así lo guarda MariaDB)
+// activo llega como true/false o como 1/0
 function leerActivo(valor) {
     if (valor === true || valor === 1) return true;
     if (valor === false || valor === 0) return false;
     return null;
 }
 
-// Comprueba el formato de cada campo y devuelve el docente limpio. Si algo está mal, 400.
 function validarDocente(datos) {
     if (datos === null || typeof datos !== 'object' || Array.isArray(datos)) {
         throw errorHttp(400, 'Revisa los datos del docente.');
@@ -55,7 +52,7 @@ function validarDocente(datos) {
         nombre: textoLimpio(datos.nombre),
         email: textoLimpio(datos.email).toLowerCase(),
         especialidad: textoLimpio(datos.especialidad),
-        // Vacíos se guardan como NULL (la tabla lo permite)
+        // los vacíos van como NULL
         telefono: textoLimpio(datos.telefono) || null,
         foto: textoLimpio(datos.foto) || null,
         activo: leerActivo(datos.activo)
@@ -84,8 +81,7 @@ function validarDocente(datos) {
     return docente;
 }
 
-// El correo es UNIQUE: se mira antes para dar un mensaje claro, y si aun así choca (dos a la vez)
-// lo para la base con el error 1062
+// El correo es UNIQUE: se mira antes para dar un mensaje claro y, si aun así chocan dos a la vez, lo para la base (error 1062)
 async function guardarSinRepetirEmail(docente, idDocente, guardar) {
     if (await docentes.existeEmail(docente.email, idDocente)) {
         throw errorHttp(409, 'Ya hay otro docente con el correo ' + docente.email + '.');
@@ -100,14 +96,13 @@ async function guardarSinRepetirEmail(docente, idDocente, guardar) {
     }
 }
 
-// idImportado solo se pasa al importar un JSON, para que el docente conserve su número
+// idImportado: solo al importar un JSON
 async function crear(datos, idImportado = null) {
     const docente = { ...validarDocente(datos), id_docente: idImportado };
     const id = await guardarSinRepetirEmail(docente, 0, () => docentes.crear(docente));
     return ver(String(id));
 }
 
-// El :id de la dirección. Si no es un número, ese docente no existe.
 function leerIdDocente(texto) {
     if (!/^\d{1,10}$/.test(String(texto)) || Number(texto) === 0) {
         throw errorHttp(404, 'No existe ese docente.');
@@ -115,7 +110,6 @@ function leerIdDocente(texto) {
     return Number(texto);
 }
 
-// El docente con sus cursos
 async function ver(idTexto) {
     const idDocente = leerIdDocente(idTexto);
     const docente = await docentes.buscarPorId(idDocente);
@@ -139,7 +133,7 @@ async function editar(idTexto, datos) {
     return ver(String(idDocente));
 }
 
-// Un docente con cursos no se borra (la base no lo deja): se desactiva en su lugar
+// con cursos no se puede borrar (la base no deja): se desactiva
 const MENSAJE_CON_CURSOS = 'Este docente tiene cursos (aunque estén inactivos) y no se puede borrar. Puedes desactivarlo.';
 
 async function borrar(idTexto) {
@@ -153,7 +147,7 @@ async function borrar(idTexto) {
             throw errorHttp(404, 'No existe ese docente.');
         }
     } catch (error) {
-        // Alguien le ha puesto un curso justo entre la comprobación y el borrado: lo para la clave ajena
+        // error 1451: le han puesto un curso justo antes de borrar
         if (error.errno === 1451) {
             throw errorHttp(409, MENSAJE_CON_CURSOS);
         }
@@ -161,7 +155,6 @@ async function borrar(idTexto) {
     }
 }
 
-// Las fotos que se pueden elegir: las que ya están en public/img/docentes
 function listarFotos() {
     return fs.readdirSync(CARPETA_FOTOS)
         .filter(fichero => /\.(?:png|jpe?g|webp)$/i.test(fichero))

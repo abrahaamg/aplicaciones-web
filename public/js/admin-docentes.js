@@ -1,5 +1,4 @@
-// Administración de docentes: alta, edición, borrado y desactivación contra la API (/api/docentes).
-// Lo que se comprueba aquí es para avisar antes; el servidor lo vuelve a comprobar todo.
+// Administración de docentes (/api/docentes). El servidor vuelve a validar todo
 
 const formulario = document.getElementById('formulario-docente');
 const listaDocentes = document.getElementById('lista-docentes');
@@ -7,7 +6,6 @@ const panelFormulario = document.getElementById('formulario-desplegable');
 const tituloFormulario = document.getElementById('titulo-formulario');
 const botonGuardar = document.getElementById('boton-guardar');
 
-// Los mismos límites que el servidor (también van como maxlength en el HTML)
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORMATO_TELEFONO = /^[\d\s+()-]+$/;
 
@@ -31,10 +29,8 @@ if (!accesoPermitido) {
 }
 
 let docentes = [];
-// El docente que se está editando, o null si el formulario es de alta
 let editando = null;
 const desplegable = bootstrap.Collapse.getOrCreateInstance(panelFormulario, { toggle: false });
-
 
 function validarFormulario() {
     const valor = function (clave) { return campos[clave].value.trim(); };
@@ -60,7 +56,6 @@ function validarFormulario() {
         ? 'Ya hay otro docente con ese correo.'
         : 'Introduce un correo válido.';
 
-    // El foco va al primer campo con error, para que con teclado se vea qué corregir
     const primero = Object.keys(valido).find(function (clave) { return !valido[clave]; });
     if (primero) campos[primero].focus();
     return primero === undefined;
@@ -77,7 +72,6 @@ function datosParaApi() {
     };
 }
 
-// Deja el formulario listo para dar de alta (docente null) o para editar a un docente
 function prepararFormulario(docente) {
     editando = docente;
     formulario.reset();
@@ -105,7 +99,6 @@ function cerrarFormulario() {
     prepararFormulario(null);
     desplegable.hide();
 }
-
 
 function crearBoton(texto, clase, accion) {
     const boton = document.createElement('button');
@@ -193,7 +186,6 @@ function mostrarDocentes() {
     listaDocentes.replaceChildren(...docentes.map(crearTarjeta));
 }
 
-// Vuelve a pedir los docentes al servidor y los pinta. Si falla, pedirApi ya avisa.
 async function recargarDocentes() {
     try {
         docentes = await pedirApi('/api/docentes');
@@ -203,8 +195,6 @@ async function recargarDocentes() {
     mostrarDocentes();
 }
 
-
-// Alta o edición: se valida, se pide confirmación y se manda al servidor
 async function guardar(event) {
     event.preventDefault();
     if (!validarFormulario()) return;
@@ -239,7 +229,6 @@ async function guardar(event) {
     await recargarDocentes();
 }
 
-// Desactivar en vez de borrar: es lo que se ofrece cuando el docente tiene cursos
 async function ofrecerDesactivar(docente) {
     if (!docente.activo) {
         mostrarAlerta('El docente "' + docente.nombre + '" tiene cursos y no se puede borrar. Ya está desactivado.', 'info');
@@ -256,7 +245,6 @@ async function ofrecerDesactivar(docente) {
     if (!seguro) return;
 
     try {
-        // Se pide el docente otra vez: si otro administrador lo ha cambiado, no se pisa con la copia vieja
         const actual = await pedirApi('/api/docentes/' + docente.id_docente);
         await pedirApi('/api/docentes/' + docente.id_docente, {
             metodo: 'PUT',
@@ -290,7 +278,6 @@ async function borrarDocente(docente, boton) {
         await pedirApi('/api/docentes/' + docente.id_docente, { metodo: 'DELETE' });
     } catch (error) {
         boton.disabled = false;
-        // Alguien le ha puesto un curso o lo ha borrado mientras tanto: se recarga la lista
         if (error.estado === 409 || error.estado === 404) {
             await recargarDocentes();
         }
@@ -301,7 +288,6 @@ async function borrarDocente(docente, boton) {
     mostrarAlerta('Docente "' + docente.nombre + '" borrado.', 'success');
     await recargarDocentes();
 }
-
 
 async function iniciarAdministracionDocentes() {
     botonGuardar.disabled = true;
@@ -318,7 +304,6 @@ async function iniciarAdministracionDocentes() {
 
     formulario.addEventListener('submit', guardar);
     document.getElementById('boton-cancelar').addEventListener('click', cerrarFormulario);
-    // El botón de añadir también deja el formulario en modo alta si estaba editando
     document.getElementById('boton-nuevo').addEventListener('click', function () {
         if (editando) prepararFormulario(null);
     });

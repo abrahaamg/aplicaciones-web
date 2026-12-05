@@ -3,9 +3,7 @@ const usuarios = require('../datos/usuarios');
 const { comprobarPassword, COSTE_BCRYPT } = require('./auth');
 const { errorHttp } = require('../middlewares/errores');
 
-// Perfil del usuario con la sesión iniciada: ver los datos, cambiar el nombre y la contraseña.
-// El id siempre llega de la sesión (lo pasa routes/perfil.js), nunca de lo que mande el navegador.
-// Se valida otra vez aunque el formulario ya lo haga, porque la petición se puede mandar a mano.
+// Perfil del usuario de la sesión. El id viene siempre de la sesión y se valida otra vez en el servidor
 
 const MAXIMO_NOMBRE = 100; // usuarios.nombre es VARCHAR(100)
 
@@ -15,7 +13,6 @@ function comprobarObjeto(datos) {
     }
 }
 
-// Lo que se enseña del usuario. Sin contraseña ni id.
 function datosPublicos(usuario) {
     return {
         nombre: usuario.nombre,
@@ -25,7 +22,7 @@ function datosPublicos(usuario) {
     };
 }
 
-// Si el usuario de la sesión se ha borrado o desactivado después de entrar, la sesión ya no vale
+// si lo han borrado o desactivado después de entrar, la sesión ya no vale
 async function buscarUsuarioActivo(idUsuario) {
     const usuario = await usuarios.buscarPorId(idUsuario);
     if (!usuario || !usuario.activo) {
@@ -38,7 +35,6 @@ async function obtener(idUsuario) {
     return datosPublicos(await buscarUsuarioActivo(idUsuario));
 }
 
-// Solo se lee "nombre": si llegan rol, email o id_usuario se ignoran
 async function cambiarNombre(idUsuario, datos) {
     comprobarObjeto(datos);
 
@@ -59,7 +55,7 @@ async function cambiarPassword(idUsuario, datos) {
     if (typeof actual !== 'string' || actual === '') {
         throw errorHttp(400, 'Introduce tu contraseña actual.');
     }
-    // Mismas reglas que en el registro: mínimo 8 caracteres sin contar los espacios de los extremos
+    // mismas reglas que el registro
     if (typeof nueva !== 'string' || nueva.trim().length < 8) {
         throw errorHttp(400, 'La nueva contraseña tiene que tener al menos 8 caracteres, sin contar espacios.');
     }
@@ -75,7 +71,7 @@ async function cambiarPassword(idUsuario, datos) {
         throw errorHttp(401, 'Tu sesión ya no es válida. Vuelve a iniciar sesión.');
     }
 
-    // 400 y no 401: la sesión es buena, lo que está mal es el dato del formulario
+    // 400 y no 401: la sesión es buena, lo que falla es el dato del formulario
     if (!(await comprobarPassword(usuario, actual))) {
         throw errorHttp(400, 'La contraseña actual no es correcta.');
     }

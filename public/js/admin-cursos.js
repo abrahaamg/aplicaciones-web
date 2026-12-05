@@ -1,11 +1,8 @@
-// Administración de cursos: alta, edición, borrado y desactivación contra la API (/api/cursos).
-// Los docentes y las aulas de los desplegables también llegan del servidor.
-// Lo que se comprueba aquí es para avisar antes; el servidor lo vuelve a comprobar todo.
+// Administración de cursos (/api/cursos). El servidor vuelve a validar todo
 
 const formularioCurso = document.getElementById('formulario-curso');
 const listaCursos = document.getElementById('lista-cursos');
 
-// Límites de los campos (también van como maxlength en el HTML)
 const LIMITES = { nombre: 100, descripcion: 500 };
 
 const MENSAJES = {
@@ -29,13 +26,10 @@ if (!accesoPermitido) {
     }
 }
 
-// Lo que ha llegado del servidor
 let docentes = [];
 let aulas = [];
 let cursos = [];
 
-
-// Fecha de hoy en el mismo formato que los campos de fecha: '2026-11-10'
 function fechaDeHoy() {
     const hoy = new Date();
     return hoy.getFullYear() + '-' +
@@ -51,8 +45,6 @@ function buscarAula(id) {
     return aulas.find(function (a) { return a.id_aula === Number(id); });
 }
 
-// Opciones de los desplegables: solo los docentes y aulas activos, más el que ya tenga el curso
-// aunque esté de baja (si no, al editar no se podría dejar como estaba).
 function opcionesDocente(idActual) {
     return docentes
         .filter(function (d) { return d.activo || d.id_docente === idActual; })
@@ -78,8 +70,6 @@ function rellenarDesplegable(desplegable, opciones) {
     });
 }
 
-
-// Obtener los valores de un conjunto de campos
 function obtenerValores(campos) {
     const valores = {};
     Object.keys(campos).forEach(function (clave) {
@@ -88,8 +78,6 @@ function obtenerValores(campos) {
     return valores;
 }
 
-// Dice si ya hay otro curso con ese nombre (sin fijarse en mayúsculas ni tildes).
-// Al editar, el propio curso no cuenta.
 function nombreRepetido(nombre, original) {
     const buscado = normalizarTexto(nombre.trim());
     return cursos.some(function (curso) {
@@ -98,8 +86,6 @@ function nombreRepetido(nombre, original) {
     });
 }
 
-// Qué falla en las plazas, o '' si están bien. No puede haber más que sitios en el aula ni,
-// al editar, menos que alumnos matriculados.
 function mensajePlazas(plazas, aula, original) {
     const numero = Number(plazas);
     if (plazas === '' || !Number.isInteger(numero) || numero < 1) {
@@ -114,7 +100,6 @@ function mensajePlazas(plazas, aula, original) {
     return '';
 }
 
-// Validar los campos de un curso. Al editar, se deja la fecha de inicio que ya tenía.
 function validarCurso(valores, campos, original = null) {
     const imagen = valores.imagen.trim();
     const repetido = nombreRepetido(valores.nombre, original);
@@ -142,7 +127,6 @@ function validarCurso(valores, campos, original = null) {
         campos[clave].classList.toggle('is-invalid', !valido[clave]);
     });
 
-    // Los avisos del horario y de las plazas dicen qué falla en concreto
     campos.horario.nextElementSibling.textContent = mensajeHorario(valores.horario);
     campos.plazas.nextElementSibling.textContent = errorPlazas;
 
@@ -153,7 +137,6 @@ function validarCurso(valores, campos, original = null) {
     return Object.values(valido).every(Boolean);
 }
 
-// Lo que se manda a la API, con los nombres de las columnas de la base
 function datosParaApi(valores) {
     return {
         nombre: valores.nombre.trim(),
@@ -169,7 +152,6 @@ function datosParaApi(valores) {
     };
 }
 
-// Un curso tal y como llega de la API, listo para volver a mandarlo (para desactivarlo)
 function datosDeCurso(curso) {
     return {
         nombre: curso.nombre,
@@ -185,8 +167,6 @@ function datosDeCurso(curso) {
     };
 }
 
-
-// Crear un campo editable con su etiqueta unida por id
 function crearCampo(id, titulo, tipo, valor, opciones = [], mensajeError = '') {
     const contenedor = document.createElement('div');
     contenedor.className = 'mb-3';
@@ -223,7 +203,6 @@ function crearCampo(id, titulo, tipo, valor, opciones = [], mensajeError = '') {
     return { contenedor, campo };
 }
 
-// Crear el hueco de la tarjeta (columna, tarjeta y cuerpo)
 function crearMarcoTarjeta() {
     const tarjeta = document.createElement('div');
     tarjeta.className = 'col-md-6 col-lg-4';
@@ -240,7 +219,6 @@ function crearMarcoTarjeta() {
     return { tarjeta, contenido };
 }
 
-// Crear un botón con su acción
 function crearBoton(texto, clase, accion) {
     const boton = document.createElement('button');
     boton.type = 'button';
@@ -250,12 +228,9 @@ function crearBoton(texto, clase, accion) {
     return boton;
 }
 
-
-// Tarjeta con el formulario para editar un curso
 function crearTarjetaEdicion(curso) {
     const { tarjeta, contenido } = crearMarcoTarjeta();
 
-    // Es un formulario de verdad: así Enter también envía la edición
     const formulario = document.createElement('form');
     formulario.noValidate = true;
     contenido.appendChild(formulario);
@@ -265,7 +240,6 @@ function crearTarjetaEdicion(curso) {
     leyenda.append('Los campos con ', crearAsterisco(), ' son obligatorios.');
     formulario.appendChild(leyenda);
 
-    // Configuración de los campos editables (el horario va aparte)
     const configuracion = {
         nombre: ['Nombre', 'text', curso.nombre, [], MENSAJES.nombre],
         descripcion: ['Descripción', 'textarea', curso.descripcion, [], MENSAJES.descripcion],
@@ -284,7 +258,6 @@ function crearTarjetaEdicion(curso) {
             'Selecciona un estado.']
     };
 
-    // Campos HTML para validar y guardar
     const campos = {};
 
     Object.entries(configuracion).forEach(function ([clave, datos]) {
@@ -294,7 +267,6 @@ function crearTarjetaEdicion(curso) {
             : crearCampo(id, ...datos);
         campos[clave] = campo;
 
-        // Todo es obligatorio menos la imagen
         if (datos !== null && clave !== 'imagen') {
             campo.required = true;
             contenedor.querySelector('label').append(' ', crearAsterisco());
@@ -304,7 +276,6 @@ function crearTarjetaEdicion(curso) {
         formulario.appendChild(contenedor);
     });
 
-    // No se puede bajar de los alumnos que ya hay
     campos.plazas.min = Math.max(1, curso.matriculas_activas);
 
     const botonGuardar = document.createElement('button');
@@ -327,7 +298,6 @@ function crearTarjetaEdicion(curso) {
     return tarjeta;
 }
 
-// Tarjeta con los datos de un curso y los botones de editar y borrar
 function crearTarjetaCurso(curso) {
     const { tarjeta, contenido } = crearMarcoTarjeta();
 
@@ -336,7 +306,6 @@ function crearTarjetaCurso(curso) {
     titulo.textContent = curso.nombre;
     contenido.appendChild(titulo);
 
-    // Inactivo: tarjeta más apagada y la misma etiqueta que en el catálogo
     if (curso.estado !== 'activo') {
         contenido.parentElement.classList.add('tarjeta-inactiva');
         const insignia = document.createElement('span');
@@ -386,8 +355,6 @@ function crearTarjetaCurso(curso) {
     return tarjeta;
 }
 
-
-// Añadir un curso: se valida, se pide confirmación y se manda al servidor
 async function guardarAlta(event) {
     event.preventDefault();
 
@@ -424,7 +391,6 @@ async function guardarAlta(event) {
     await recargarCursos();
 }
 
-// Guardar la edición de un curso
 async function guardarEdicion(original, campos, boton) {
     const valores = obtenerValores(campos);
     if (!validarCurso(valores, campos, original)) return;
@@ -448,14 +414,11 @@ async function guardarEdicion(original, campos, boton) {
         mostrarAlerta('Curso actualizado correctamente.', 'success');
         await recargarCursos();
     } catch {
-        // pedirApi ya ha enseñado el error
     } finally {
-        // Si la lista no se ha podido recargar, el formulario sigue ahí y se puede volver a intentar
         boton.disabled = false;
     }
 }
 
-// Desactivar en vez de borrar: es lo que se ofrece cuando el curso tiene matrículas
 async function ofrecerDesactivar(curso) {
     if (curso.estado === 'inactivo') {
         mostrarAlerta('El curso "' + curso.nombre + '" tiene matrículas y no se puede borrar. Ya está desactivado.', 'info');
@@ -487,8 +450,6 @@ async function ofrecerDesactivar(curso) {
     await recargarCursos();
 }
 
-// Borrar: la papelera pide confirmación y solo se borra al aceptar.
-// Si tiene matrículas no se puede borrar y se ofrece desactivarlo.
 async function borrarCurso(curso, boton) {
     if (curso.matriculas_total > 0) {
         await ofrecerDesactivar(curso);
@@ -508,7 +469,6 @@ async function borrarCurso(curso, boton) {
         await pedirApi('/api/cursos/' + curso.id_curso, { metodo: 'DELETE' });
     } catch (error) {
         boton.disabled = false;
-        // Alguien se ha matriculado mientras tanto: se recarga para que salga con sus matrículas
         if (error.estado === 409 || error.estado === 404) {
             await recargarCursos();
         }
@@ -519,8 +479,6 @@ async function borrarCurso(curso, boton) {
     await recargarCursos();
 }
 
-
-// Pinta todos los cursos
 function mostrarCursos() {
     if (cursos.length === 0) {
         const aviso = document.createElement('p');
@@ -532,7 +490,6 @@ function mostrarCursos() {
     listaCursos.replaceChildren(...cursos.map(crearTarjetaCurso));
 }
 
-// Vuelve a pedir los cursos al servidor y los pinta. Si falla, pedirApi ya avisa.
 async function recargarCursos() {
     try {
         cursos = await pedirApi('/api/cursos');
@@ -542,8 +499,6 @@ async function recargarCursos() {
     mostrarCursos();
 }
 
-
-// Campos del formulario de alta
 const camposAlta = {
     nombre: document.getElementById('nombre'),
     descripcion: document.getElementById('descripcion'),
@@ -558,12 +513,10 @@ const camposAlta = {
 };
 
 async function iniciarAdministracion() {
-    // El horario del alta se monta igual que el de editar
     const horarioAlta = crearCampoHorario('alta-horario', '');
     document.getElementById('hueco-horario').replaceWith(horarioAlta.contenedor);
     camposAlta.horario = horarioAlta.campo;
 
-    // En el alta no se puede elegir una fecha pasada
     camposAlta.fechaInicio.min = fechaDeHoy();
 
     const botonAlta = formularioCurso.querySelector('button[type="submit"]');

@@ -1,15 +1,13 @@
-// Aulas: validación de lo que llega y reglas de negocio. Todo se comprueba aquí aunque el
-// formulario de admin-aulas.js ya lo haya mirado, porque a la API se le puede llamar sin pasar por él.
+// Validación y reglas de las aulas. Se comprueba todo aquí aunque el formulario ya lo haga, porque a la API se puede llamar a mano
 
 const aulas = require('../datos/aulas');
 const { errorHttp } = require('../middlewares/errores');
 
 const ESTADOS = ['activa', 'inactiva'];
 const LIMITES = { nombre: 50, edificio: 50, planta: 20, equipamiento: 500 };
-// La tabla solo pide que sea mayor que 0; el tope es para que no se cuele un 999999 por error
+// tope inventado para que no se cuele un 999999
 const CAPACIDAD_MAXIMA = 1000;
 
-// Cada aula tiene su lista de cursos
 async function listarConCursos() {
     const [listaAulas, cursos] = await Promise.all([
         aulas.listar(),
@@ -22,7 +20,6 @@ async function listarConCursos() {
     }));
 }
 
-// El :id de la dirección. Si no es un número, esa aula no existe.
 function leerIdAula(texto) {
     if (!/^\d{1,10}$/.test(texto) || Number(texto) === 0) {
         throw errorHttp(404, 'No existe esa aula.');
@@ -30,8 +27,7 @@ function leerIdAula(texto) {
     return Number(texto);
 }
 
-// Texto recortado. Un número también vale (una planta 2 en un JSON importado) y no mandar
-// el campo cuenta como vacío. Un objeto, una lista o un true no son texto: null.
+// Acepta también números (una planta 2 en un JSON)
 function leerTexto(valor) {
     if (valor === undefined || valor === null) return '';
     if (typeof valor === 'string') return valor.trim();
@@ -39,18 +35,14 @@ function leerTexto(valor) {
     return null;
 }
 
-// Obligatorio: no vacío y sin pasar del límite
 function textoObligatorio(texto, limite) {
     return texto !== null && texto !== '' && texto.length <= limite;
 }
 
-// Opcional: vacío o sin pasar del límite
 function textoOpcional(texto, limite) {
     return texto !== null && texto.length <= limite;
 }
 
-// Comprueba el formato de cada campo y devuelve el aula limpia. Si algo está mal, 400.
-// No depende de la petición: la puede usar también la importación desde JSON.
 function validarAula(datos) {
     if (datos === null || typeof datos !== 'object' || Array.isArray(datos)) {
         throw errorHttp(400, 'Revisa los datos del aula.');
@@ -80,7 +72,7 @@ function validarAula(datos) {
         throw errorHttp(400, fallo[1]);
     }
 
-    // Vacíos se guardan como NULL (la tabla lo permite)
+    // los vacíos van como NULL
     return {
         nombre,
         edificio,
@@ -97,8 +89,7 @@ async function comprobarNombre(aula, idAula = 0, conexion = undefined) {
     }
 }
 
-// Si dos cambios a la vez se bloquean el uno al otro (por ejemplo, editar un aula mientras otro
-// administrador mueve uno de sus cursos a otra), MariaDB deshace uno (error 1213) y aquí se avisa.
+// error 1213: dos cambios a la vez se bloquean y MariaDB deshace uno
 async function avisarSiChocan(promesa) {
     try {
         return await promesa;
@@ -110,7 +101,6 @@ async function avisarSiChocan(promesa) {
     }
 }
 
-// El aula con sus cursos
 async function ver(idTexto) {
     const idAula = leerIdAula(idTexto);
     const aula = await aulas.buscarPorId(idAula);
@@ -120,7 +110,7 @@ async function ver(idTexto) {
     return { ...aula, cursos: await aulas.listarCursosDeAula(idAula) };
 }
 
-// idImportado solo se pasa al importar un JSON, para que el aula conserve su número
+// idImportado: solo al importar un JSON, para conservar el id
 async function crear(datos, idImportado = null) {
     const aula = { ...validarAula(datos), id_aula: idImportado };
     const idAula = await avisarSiChocan(aulas.crear(aula, (conexion) => comprobarNombre(aula, 0, conexion)));
@@ -136,8 +126,7 @@ async function editar(idTexto, datos) {
             throw errorHttp(404, 'No existe esa aula.');
         }
         await comprobarNombre(aula, idAula, conexion);
-        // Regla 10 del SQL del profe: ningún curso puede tener más plazas que su aula.
-        // Cuentan también los inactivos, porque se pueden volver a activar.
+        // Regla 10 del SQL del profe: ningún curso con más plazas que su aula (cuentan también los inactivos)
         const mayor = cursosDelAula[0];
         if (mayor && aula.capacidad < mayor.plazas) {
             throw errorHttp(409, 'El curso "' + mayor.nombre + '" de esta aula tiene ' + mayor.plazas +
@@ -148,7 +137,7 @@ async function editar(idTexto, datos) {
     return ver(String(idAula));
 }
 
-// Un aula con cursos no se borra (la base no lo deja): se desactiva en su lugar
+// con cursos no se puede borrar (la base no deja): se desactiva
 const MENSAJE_CON_CURSOS = 'Esta aula tiene cursos (aunque estén inactivos) y no se puede borrar. Puedes desactivarla.';
 
 async function borrar(idTexto) {
@@ -162,7 +151,7 @@ async function borrar(idTexto) {
             throw errorHttp(404, 'No existe esa aula.');
         }
     } catch (error) {
-        // Alguien ha creado un curso en ella justo entre la comprobación y el borrado: lo para la clave ajena
+        // error 1451: le han puesto un curso justo antes de borrar
         if (error.errno === 1451) {
             throw errorHttp(409, MENSAJE_CON_CURSOS);
         }

@@ -1,6 +1,4 @@
-// Rutas matrículas del alumno: las suyas, matricularse y cancelar. Todas con sesión; que sea
-// un alumno activo lo mira servicios/matriculas.js. El alumno sale siempre de req.session.usuario.
-// Administración ve todas las matrículas y puede cancelarlas, nunca borrarlas.
+// El alumno sale siempre de req.session.usuario. Admin ve y cancela todas, pero no borra
 
 const express = require('express');
 const servicioMatriculas = require('../servicios/matriculas');

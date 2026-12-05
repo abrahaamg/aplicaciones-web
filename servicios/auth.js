@@ -2,9 +2,6 @@ const bcrypt = require('bcryptjs');
 const usuarios = require('../datos/usuarios');
 const { errorHttp } = require('../middlewares/errores');
 
-// Registro e inicio de sesion 
-// Aqui van las validaciones y reglas aunque se hayan hecho tambien en el formulario (por seguridad)
-
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COSTE_BCRYPT = 10;
 
@@ -85,9 +82,7 @@ async function registrar(datos) {
     };
 }
 
-// Hash de relleno: cuando no hay un hash de verdad que comparar se compara igualmente contra
-// este, para que todas las respuestas tarden lo mismo y no se pueda adivinar por el tiempo
-// qué correos están registrados.
+// Hash de mentira para comparar cuando el usuario no existe: así tarda lo mismo y no se sabe qué correos están registrados
 const HASH_RELLENO = bcrypt.hashSync('relleno-sin-usuario', COSTE_BCRYPT);
 
 async function comprobarPassword(usuario, password) {

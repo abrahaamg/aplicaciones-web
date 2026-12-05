@@ -1,5 +1,4 @@
-// Rutas usuarios de administración: listar y buscar, editar, activar y desactivar.
-// Solo administración, y no hay borrado: los usuarios se desactivan.
+// No hay borrado: los usuarios se desactivan
 
 const express = require('express');
 const servicioUsuarios = require('../servicios/usuarios');
@@ -18,10 +17,10 @@ router.get('/', exigirAdmin, async (req, res, next) => {
 router.put('/:id', exigirAdmin, async (req, res, next) => {
     try {
         const usuario = await servicioUsuarios.editar(req.session.usuario, req.params.id, req.body);
-        // La sesión guarda el nombre y el correo (los lee /api/auth/sesion): si se edita a sí mismo se actualizan
+        // si se edita a sí mismo, se actualiza la sesión
         if (usuario.id_usuario === req.session.usuario.id_usuario) {
             req.session.usuario.nombre = usuario.nombre;
-            req.session.usuario.email = usuario.email;
+            req.session.usuario.correo = usuario.email;
         }
         res.json(usuario);
     } catch (error) {

@@ -1,6 +1,4 @@
-// Conexión a MariaDB. Todo el servidor usa este pool: cada consulta coge una conexión
-// libre y la devuelve al terminar, sin abrir una nueva cada vez.
-// Los datos de conexión vienen del fichero .env (copia de .env.example), que no se sube a GitHub.
+// Pool de conexiones a MariaDB. Los datos de conexión vienen del .env
 
 const mariadb = require('mariadb');
 
@@ -15,7 +13,7 @@ const pool = mariadb.createPool({
     connectionLimit: 10
 });
 
-// Se llama al arrancar para avisar en la terminal si MariaDB no está encendido
+// Avisa por consola si MariaDB no está arrancado
 async function comprobarConexion() {
     try {
         await pool.query('SELECT 1');

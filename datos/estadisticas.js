@@ -1,5 +1,4 @@
-// Consultas SQL para el panel de estadísticas. Todo se cuenta en la base; la ocupación solo
-// cuenta matrículas activas.
+// Todo se cuenta en SQL; la ocupación solo cuenta matrículas activas
 
 const { pool } = require('../config/database');
 
@@ -28,8 +27,7 @@ async function ocupacionCursos() {
     );
 }
 
-// Un aula la usan varios cursos en distintos horarios: su ocupación es la media de lo lleno
-// que está en cada uno de sus cursos activos (matriculados / capacidad).
+// ocupación del aula = media de lo llenos que están sus cursos activos
 async function ocupacionAulas() {
     return pool.query(
         `SELECT * FROM (

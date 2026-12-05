@@ -1,7 +1,5 @@
-// Registro de alumnos: el servidor vuelve a validar los datos
-// Guarda al alumno en POST /api/auth/registro con la contraseña cifrada y deja la sesión iniciada
+// Registro de alumnos (POST /api/auth/registro)
 
-// Con la sesión ya iniciada no te puedes registrar otra vez
 sincronizarSesion().then(function (usuario) {
     if (usuario) {
         location.replace('index.html');
@@ -17,7 +15,6 @@ const password = document.getElementById('password');
 const confirmPassword = document.getElementById('confirm-password');
 const errorConfirmPassword = document.getElementById('error-confirm-password');
 
-// Un nombre tiene que llevar alguna letra: "12345" o solo espacios no valen
 function textoConLetras(campo, maximo) {
     const valor = campo.value.trim();
     const invalido = !/\p{L}/u.test(valor) || valor.length > maximo;
@@ -41,7 +38,6 @@ function validarEmail() {
     return !invalido;
 }
 
-// Mínimo 8 caracteres sin contar los espacios de los extremos
 function validarPassword() {
     const invalido = password.value.trim().length < 8;
     password.classList.toggle('is-invalid', invalido);
@@ -60,14 +56,12 @@ function validarConfirmPassword() {
     return !invalido;
 }
 
-// Validar mientras se escriben los datos
 nombre.addEventListener('input', validarNombre);
 apellidos.addEventListener('input', validarApellidos);
 email.addEventListener('input', validarEmail);
 confirmPassword.addEventListener('input', validarConfirmPassword);
 password.addEventListener('input', () => {
     validarPassword();
-    // Solo se comprueba si el usuario ya ha escrito algo en la confirmación
     if (confirmPassword.value !== '') {
         validarConfirmPassword();
     }
@@ -76,7 +70,6 @@ password.addEventListener('input', () => {
 formRegistro.addEventListener('submit', async function (event) {
     event.preventDefault();
 
-    // Se validan todos para marcar a la vez todos los campos con error
     const resultados = [
         validarNombre(),
         validarApellidos(),

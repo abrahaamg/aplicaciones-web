@@ -1,6 +1,4 @@
-// Matrículas del alumno: matricularse (o reactivar una cancelada), ver las suyas y cancelarlas.
-// El alumno sale siempre de la sesión (lo pasa routes/matriculas.js), nunca de lo que mande el
-// navegador: así nadie puede ver ni cancelar la matrícula de otro.
+// El alumno sale siempre de la sesión, nunca del navegador: así nadie ve ni cancela la matrícula de otro
 
 const matriculas = require('../datos/matriculas');
 const usuarios = require('../datos/usuarios');
@@ -13,15 +11,14 @@ function leerId(valor) {
     return Number(texto);
 }
 
-// Solo los alumnos tienen matrículas (regla 1 del SQL del profe), y tienen que seguir activos:
-// si un administrador lo desactiva después de entrar, su sesión ya no vale.
+// Solo los alumnos tienen matrículas (regla 1 del SQL del profe) y tienen que seguir activos
 async function comprobarAlumno(usuarioSesion) {
-    if (usuarioSesion.rol !== 'alumno') {
-        throw errorHttp(403, 'Solo los alumnos pueden matricularse en los cursos.');
-    }
     const usuario = await usuarios.buscarPorId(usuarioSesion.id_usuario);
     if (!usuario || !usuario.activo) {
         throw errorHttp(401, 'Tu sesión ya no es válida. Vuelve a iniciar sesión.');
+    }
+    if (usuario.rol !== 'alumno') {
+        throw errorHttp(403, 'Solo los alumnos pueden matricularse en los cursos.');
     }
 }
 
@@ -37,7 +34,7 @@ async function matricular(usuarioSesion, datos) {
     }
     await comprobarAlumno(usuarioSesion);
 
-    // Se mira dentro de la transacción, con el curso bloqueado (ver datos/matriculas.js)
+    // se mira dentro de la transacción, con el curso bloqueado
     return matriculas.matricular(usuarioSesion.id_usuario, idCurso, (curso, matricula, activas) => {
         if (!curso) {
             throw errorHttp(404, 'No existe ese curso.');
@@ -54,7 +51,6 @@ async function matricular(usuarioSesion, datos) {
     });
 }
 
-// Cancela una matrícula. Con idUsuario solo si es de ese alumno; sin él, la que sea (administración)
 async function cancelarMatricula(idTexto, idUsuario, mensajeNoExiste) {
     const idMatricula = leerId(idTexto);
     if (idMatricula === null) {
@@ -72,11 +68,10 @@ async function cancelarMatricula(idTexto, idUsuario, mensajeNoExiste) {
 async function cancelar(usuarioSesion, idTexto) {
     await comprobarAlumno(usuarioSesion);
 
-    // La de otro alumno contesta igual que una que no existe: no se dice que existe
+    // la de otro alumno responde como si no existiera
     await cancelarMatricula(idTexto, usuarioSesion.id_usuario, 'No tienes esa matrícula.');
 }
 
-// Administración: ver todas las matrículas, con filtro por curso (id) y por alumno (nombre o email)
 async function listarTodas(filtros) {
     const idCurso = filtros.curso === undefined || filtros.curso === '' ? null : leerId(filtros.curso);
     if (idCurso === null && filtros.curso !== undefined && filtros.curso !== '') {

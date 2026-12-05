@@ -1,6 +1,4 @@
-// Mis matrículas: las activas y las canceladas del alumno con la sesión iniciada.
-// Las activas se pueden cancelar (con confirmación); las canceladas se reactivan desde el curso.
-// La página solo la sirve el servidor a alumnos (protegerPaginas en middlewares/acceso.js).
+// Mis matrículas: activas y canceladas del alumno
 
 const listaMatriculas = document.getElementById('lista-matriculas');
 

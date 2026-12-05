@@ -1,10 +1,8 @@
-// Administración de aulas: alta, edición, borrado y desactivación contra la API (/api/aulas).
-// Lo que se comprueba aquí es para avisar antes; el servidor lo vuelve a comprobar todo.
+// Administración de aulas (/api/aulas). El servidor vuelve a validar todo
 
 const formularioAula = document.getElementById('formulario-aula');
 const listaAulas = document.getElementById('lista-aulas');
 
-// Los mismos límites que el servidor (también van como maxlength en el HTML)
 const LIMITES = { nombre: 50, edificio: 50, planta: 20, equipamiento: 500 };
 const CAPACIDAD_MAXIMA = 1000;
 
@@ -26,12 +24,8 @@ if (!accesoPermitido) {
     }
 }
 
-// Lo que ha llegado del servidor: cada aula con su lista de cursos
 let aulas = [];
 
-
-// Dice si ya hay otra aula con ese nombre (sin fijarse en mayúsculas ni tildes).
-// Al editar, la propia aula no cuenta.
 function nombreRepetido(nombre, original) {
     const buscado = normalizarTexto(nombre.trim());
     return aulas.some(function (aula) {
@@ -56,7 +50,6 @@ function mensajeCapacidad(texto, original) {
     return '';
 }
 
-// Valida los campos, marca en rojo los que fallan y devuelve true si todo está bien
 function validarAula(campos, original = null) {
     const valor = function (clave) { return campos[clave].value.trim(); };
     const repetido = nombreRepetido(valor('nombre'), original);
@@ -79,14 +72,12 @@ function validarAula(campos, original = null) {
         ? 'Ya existe un aula con ese nombre.'
         : MENSAJES.nombre;
 
-    // El foco va al primer campo con error, para que con teclado se vea qué corregir
     const primero = Object.keys(valido).find(function (clave) { return !valido[clave]; });
     if (primero) campos[primero].focus();
 
     return primero === undefined;
 }
 
-// Lo que se manda a la API, con los nombres de las columnas de la base
 function datosParaApi(campos) {
     return {
         nombre: campos.nombre.value.trim(),
@@ -98,8 +89,6 @@ function datosParaApi(campos) {
     };
 }
 
-
-// Crea un campo con su etiqueta unida por id y su mensaje de error debajo
 function crearCampo(id, titulo, tipo, valor, obligatorio) {
     const contenedor = document.createElement('div');
     contenedor.className = 'mb-3';
@@ -137,7 +126,6 @@ function crearCampo(id, titulo, tipo, valor, obligatorio) {
     return { contenedor, campo, error };
 }
 
-// Hueco de la tarjeta (columna, tarjeta y cuerpo)
 function crearMarcoTarjeta(inactiva) {
     const columna = document.createElement('div');
     columna.className = 'col-md-6 col-lg-4';
@@ -162,12 +150,9 @@ function crearBoton(texto, clase, accion) {
     return boton;
 }
 
-
-// Tarjeta con el formulario para editar un aula
 function crearTarjetaEdicion(aula) {
     const { columna, cuerpo } = crearMarcoTarjeta(false);
 
-    // Es un formulario de verdad: así Enter también guarda
     const formulario = document.createElement('form');
     formulario.noValidate = true;
     formulario.setAttribute('aria-label', 'Editar ' + aula.nombre);
@@ -215,7 +200,6 @@ function crearTarjetaEdicion(aula) {
     return { columna, primerCampo: campos.nombre };
 }
 
-// Tarjeta con los datos de un aula y los botones de editar y borrar
 function crearTarjetaAula(aula) {
     const { columna, cuerpo } = crearMarcoTarjeta(aula.estado !== 'activa');
 
@@ -267,8 +251,6 @@ function crearTarjetaAula(aula) {
     return columna;
 }
 
-
-// Añadir un aula: se valida, se pide confirmación y se manda al servidor
 async function guardarAlta(event) {
     event.preventDefault();
     if (!validarAula(camposAlta)) return;
@@ -304,7 +286,6 @@ async function guardarAlta(event) {
     await recargarAulas();
 }
 
-// Guardar la edición de un aula
 async function guardarEdicion(original, campos, boton) {
     if (!validarAula(campos, original)) return;
 
@@ -327,14 +308,11 @@ async function guardarEdicion(original, campos, boton) {
         mostrarAlerta('Aula actualizada correctamente.', 'success');
         await recargarAulas();
     } catch {
-        // pedirApi ya ha enseñado el error
     } finally {
-        // Si la lista no se ha podido recargar, el formulario sigue ahí y se puede volver a intentar
         boton.disabled = false;
     }
 }
 
-// Desactivar en vez de borrar: es lo que se ofrece cuando el aula tiene cursos
 async function ofrecerDesactivar(aula) {
     if (aula.estado === 'inactiva') {
         mostrarAlerta('El aula "' + aula.nombre + '" tiene cursos y no se puede borrar. Ya está desactivada.', 'info');
@@ -374,8 +352,6 @@ async function ofrecerDesactivar(aula) {
     await recargarAulas();
 }
 
-// Borrar: la papelera pide confirmación y solo se borra al aceptar.
-// Si tiene cursos no se puede borrar y se ofrece desactivarla.
 async function borrarAula(aula, boton) {
     if (aula.cursos.length > 0) {
         await ofrecerDesactivar(aula);
@@ -395,7 +371,6 @@ async function borrarAula(aula, boton) {
         await pedirApi('/api/aulas/' + aula.id_aula, { metodo: 'DELETE' });
     } catch (error) {
         boton.disabled = false;
-        // Alguien ha puesto un curso en ella o la ha borrado mientras tanto: se recarga la lista
         if (error.estado === 409 || error.estado === 404) {
             await recargarAulas();
         }
@@ -405,7 +380,6 @@ async function borrarAula(aula, boton) {
     mostrarAlerta('Aula "' + aula.nombre + '" borrada.', 'success');
     await recargarAulas();
 }
-
 
 function mostrarAulas() {
     if (aulas.length === 0) {
@@ -418,7 +392,6 @@ function mostrarAulas() {
     listaAulas.replaceChildren(...aulas.map(crearTarjetaAula));
 }
 
-// Vuelve a pedir las aulas al servidor y las pinta. Si falla, pedirApi ya avisa.
 async function recargarAulas() {
     try {
         aulas = await pedirApi('/api/aulas');
@@ -428,8 +401,6 @@ async function recargarAulas() {
     mostrarAulas();
 }
 
-
-// Campos del formulario de alta
 const camposAlta = {
     nombre: document.getElementById('nombre'),
     edificio: document.getElementById('edificio'),

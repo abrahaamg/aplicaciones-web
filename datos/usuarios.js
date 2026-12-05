@@ -1,4 +1,3 @@
-// Consultas SQL tabla usuarios
 
 const { pool } = require('../config/database');
 
@@ -31,7 +30,6 @@ async function actualizarPassword(idUsuario, passwordHash) {
     );
 }
 
-// Datos públicos de un usuario, sin la contraseña. Para enseñarlos en el perfil.
 async function buscarPorId(idUsuario) {
     const usuarios = await pool.query(
         `SELECT id_usuario, nombre, email, rol, fecha_registro, activo
@@ -44,7 +42,7 @@ async function buscarPorId(idUsuario) {
     return usuarios[0] || null;
 }
 
-// Solo para comprobar la contraseña actual antes de cambiarla. Nunca se manda al navegador.
+// solo para comprobar la contraseña antes de cambiarla
 async function buscarPasswordPorId(idUsuario) {
     const usuarios = await pool.query(
         `SELECT id_usuario, password, activo
@@ -57,7 +55,6 @@ async function buscarPasswordPorId(idUsuario) {
     return usuarios[0] || null;
 }
 
-// Solo cambia el nombre: el rol, el correo y lo demás no se tocan desde aquí
 async function actualizarNombre(idUsuario, nombre) {
     await pool.query(
         'UPDATE usuarios SET nombre = ? WHERE id_usuario = ?',
@@ -65,7 +62,6 @@ async function actualizarNombre(idUsuario, nombre) {
     );
 }
 
-// Listado de usuarios. Con buscar, solo los que lo llevan en el nombre o en el correo
 async function listar(buscar = '') {
     const valores = [];
     let filtro = '';
@@ -83,10 +79,8 @@ async function listar(buscar = '') {
     );
 }
 
-// Cambia columnas de un usuario (cambios: { columna: valor }, siempre columnas que pone el servicio).
-// Va en una transacción que bloquea a los administradores activos y al usuario: así dos cambios a la
-// vez no pueden dejar el centro sin administrador. comprobar(actual, administradoresActivos) lanza un
-// error si el cambio no se puede hacer. Devuelve false si el usuario no existe.
+// Transacción que bloquea a los admins activos y al usuario, para que dos cambios a la vez no dejen al centro sin administrador.
+// comprobar lanza el error si el cambio no se puede hacer
 async function modificar(idUsuario, cambios, comprobar) {
     const conexion = await pool.getConnection();
     try {

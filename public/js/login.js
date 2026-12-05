@@ -1,10 +1,8 @@
-// Se comprueba el correo y la contraseña en POST /api/auth/login y se guarda la sesión
+// Login: POST /api/auth/login
 
 const formularioLogin = document.getElementById('formulario-login');
 const botonEntrar = formularioLogin.querySelector('button[type="submit"]');
 
-// Página a la que volver después de entrar (?volver=admin.html). Solo se acepta el nombre
-// de una página de la web, para no mandar a nadie a otro sitio. Devuelve null si no hay.
 function paginaDeVuelta() {
     const volver = new URLSearchParams(location.search).get('volver');
     if (volver && /^[\w-]+\.html$/.test(volver) && volver !== 'login.html') {
@@ -13,7 +11,6 @@ function paginaDeVuelta() {
     return null;
 }
 
-// Con la sesión ya iniciada no tiene sentido el login
 sincronizarSesion().then(function (usuario) {
     if (usuario) {
         location.replace(paginaDeVuelta() || 'index.html');

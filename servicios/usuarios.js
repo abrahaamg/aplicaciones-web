@@ -1,5 +1,4 @@
-// Usuarios para el panel de administración: listar, buscar, editar y activar o desactivar.
-// Nunca se borran (se desactivan) y ninguna respuesta lleva la contraseña.
+// Usuarios del panel de administración. No se borran (se desactivan) y nunca se devuelve la contraseña
 
 const usuarios = require('../datos/usuarios');
 const { errorHttp } = require('../middlewares/errores');
@@ -54,8 +53,7 @@ function validarEdicion(datos) {
     return { nombre, email, rol: datos.rol };
 }
 
-// Un administrador activo que deja de serlo (por rol o por estado) no puede ser ni uno mismo
-// ni el último que queda
+// Un admin no puede dejar de serlo si es él mismo o el último activo
 function comprobarAdministracion(actual, administradoresActivos, idSesion, nuevoRol, nuevoActivo) {
     const deja = actual.rol === 'admin' && actual.activo && (nuevoRol !== 'admin' || !nuevoActivo);
     if (!deja) return;
@@ -68,7 +66,7 @@ function comprobarAdministracion(actual, administradoresActivos, idSesion, nuevo
     }
 }
 
-// Si dos cambios a la vez se bloquean el uno al otro, MariaDB deshace uno (error 1213)
+// error 1213: dos cambios a la vez, MariaDB deshace uno
 async function aplicar(idTexto, cambios, comprobar) {
     const idUsuario = leerId(idTexto);
     let existe;

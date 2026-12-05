@@ -1,5 +1,4 @@
-// Administración de matrículas: listado con filtros por curso y alumno, y cancelación.
-// Las matrículas no se borran. El servidor vuelve a comprobar que quien pide es administrador.
+// Matrículas en administración: listado con filtros y cancelación (no se borran)
 
 const listaMatriculas = document.getElementById('lista-matriculas');
 const filtroCurso = document.getElementById('filtro-curso');
@@ -39,7 +38,6 @@ async function cancelarMatricula(matricula, boton) {
         await pedirApi('/api/matriculas/admin/' + matricula.id_matricula + '/cancelar', { metodo: 'PATCH' });
     } catch {
         boton.disabled = false;
-        // Ya estaba cancelada o no existe: se recarga para enseñar cómo está de verdad
         await cargarMatriculas();
         return;
     }

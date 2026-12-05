@@ -1,9 +1,7 @@
-// Consultas SQL tabla cursos
 
 const { pool } = require('../config/database');
 
-// Cada curso sale con el nombre de su docente y de su aula, y cuántas matrículas tiene:
-// las activas (ocupan plaza) y todas (aunque estén canceladas, impiden borrarlo).
+// activas = ocupan plaza; total (también canceladas) = impide borrar el curso
 const SELECT_CURSOS =
     `SELECT c.id_curso, c.id_docente, c.id_aula, c.nombre, c.descripcion, c.fecha_inicio,
         c.fecha_fin, c.horario, c.plazas, c.imagen, c.estado,
@@ -24,9 +22,7 @@ async function buscarPorId(idCurso) {
     return cursos[0] || null;
 }
 
-// Otro curso con el mismo nombre (MariaDB ya compara sin mayúsculas ni tildes por el utf8mb4_unicode_ci).
-// Al editar se pasa el id del propio curso para que no cuente.
-// conexion: la de la transacción si se llama desde una.
+// el nombre se compara sin mayúsculas ni tildes por el collation
 async function existeNombre(nombre, idCursoExcluido = 0, conexion = pool) {
     const filas = await conexion.query(
         'SELECT 1 FROM cursos WHERE nombre = ? AND id_curso <> ? LIMIT 1',
@@ -35,9 +31,7 @@ async function existeNombre(nombre, idCursoExcluido = 0, conexion = pool) {
     return filas.length > 0;
 }
 
-// Crea un curso en una transacción, como actualizar: comprobar(conexion) mira las reglas con el
-// aula bloqueada, así nadie le baja la capacidad ni la borra entre comprobar y guardar.
-// curso.id_curso solo llega al importar un JSON; si es null, MariaDB pone el siguiente número.
+// Transacción con el aula bloqueada para que nadie le cambie la capacidad entre comprobar y guardar
 async function crear(curso, comprobar) {
     const conexion = await pool.getConnection();
     try {
@@ -62,12 +56,8 @@ async function crear(curso, comprobar) {
     }
 }
 
-// Edita un curso sin dejar las plazas por debajo de las matrículas activas.
-// Se hace en una transacción con el curso bloqueado (FOR UPDATE): mientras dura, nadie puede
-// matricularse en él, así que la cuenta de matrículas no cambia entre comprobar y guardar.
-// comprobar(conexion, actual, activas) recibe el curso como está ahora y lanza un error si no se puede.
-// Sus consultas usan la misma conexión: si pidiera otras al pool mientras esta sigue ocupada,
-// varias ediciones a la vez podrían quedarse sin conexiones esperándose unas a otras.
+// Transacción con el curso bloqueado (FOR UPDATE): nadie se matricula mientras tanto, así la cuenta de activas no cambia.
+// Todo va con la misma conexión: pedir otra al pool podía bloquear varias ediciones a la vez
 async function actualizar(idCurso, curso, comprobar) {
     const conexion = await pool.getConnection();
     try {
@@ -101,7 +91,6 @@ async function actualizar(idCurso, curso, comprobar) {
     }
 }
 
-// Devuelve cuántas filas ha borrado (0 si el curso no existía)
 async function borrar(idCurso) {
     const resultado = await pool.query('DELETE FROM cursos WHERE id_curso = ?', [idCurso]);
     return resultado.affectedRows;

@@ -1,8 +1,7 @@
-// Detalle de un curso: lee el ?id= de la dirección y pide ese curso al servidor.
+// Detalle de un curso: lee el ?id= de la dirección y pide ese curso al servidor
 
 const contenedorDetalle = document.getElementById('detalle-curso');
 
-// Añade una fila "dato: valor" a la lista de datos del curso
 function agregarFilaDetalle(lista, etiqueta, valor) {
     const termino = document.createElement('dt');
     termino.className = 'col-sm-3';
@@ -26,7 +25,6 @@ function mostrarNoEncontrado() {
 async function mostrarDetalleCurso() {
     const id = new URLSearchParams(location.search).get('id') || '';
 
-    // Un id que no es un número no existe: ni se pregunta al servidor
     if (!/^\d+$/.test(id)) {
         mostrarNoEncontrado();
         return;
@@ -88,8 +86,6 @@ function crearParrafo(clase, texto) {
     return parrafo;
 }
 
-// Botón "Matricularme", solo para alumnos con sesión. Si ya está matriculado se le dice y se
-// enlaza a Mis matrículas; si la tenía cancelada, el botón la reactiva.
 async function pintarMatricula(zona, curso) {
     const sesion = await sincronizarSesion();
     if (!sesion || sesion.rol !== 'alumno') {

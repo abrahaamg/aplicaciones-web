@@ -44,4 +44,4 @@ La opción **Administración** del menú solo aparece con una cuenta de administ
 
 ## Accesibilidad
 
-En el menú hay un panel para elegir tema claro u oscuro, tamaño de letra, alto contraste y resaltar enlaces. En el móvil el menú se pliega en un botón. Se puede manejar todo con el teclado, y el primer enlace de cada página, **Saltar al contenido**, se ve al pulsar el tabulador.
+En el menú hay un panel para elegir tema claro u oscuro, tamaño de letra, alto contraste y resaltar enlaces. En el móvil el menú se pliega en un botón. Todo se puede manejar con el teclado.

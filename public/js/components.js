@@ -123,15 +123,6 @@ function cargarModoDev() {
     document.body.append(script);
 }
 
-function crearEnlaceSaltar() {
-    const enlace = document.createElement('a');
-    enlace.className = 'enlace-saltar btn btn-primary';
-    enlace.href = '#contenido';
-    enlace.textContent = 'Saltar al contenido';
-    document.body.prepend(enlace);
-}
-
-crearEnlaceSaltar();
 cargarComponente('navbar', 'components/navbar.html').then(async function (cargado) {
     if (!cargado) return;
     marcarPaginaActual();

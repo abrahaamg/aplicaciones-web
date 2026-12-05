@@ -195,7 +195,7 @@ function crearTarjetaEdicion(aula) {
 
     const botonGuardar = document.createElement('button');
     botonGuardar.type = 'submit';
-    botonGuardar.className = 'btn btn-success';
+    botonGuardar.className = 'btn btn-primary';
     botonGuardar.textContent = 'Guardar';
 
     formulario.append(

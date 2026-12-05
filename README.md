@@ -35,7 +35,7 @@ Documentación en `docs/`:
    copy .env.example .env
    ```
 
-   (En Linux o macOS: `cp .env.example .env`.) Lleva los datos de conexión a MariaDB, que por defecto son los de XAMPP: servidor `localhost`, usuario `root` sin contraseña y base `aw_practica`. Si tu MariaDB usa otros, se cambian en el `.env`. El `.env` no se sube a GitHub ni se incluye en la entrega.
+   (En Linux o macOS: `cp .env.example .env`.) Lleva los datos de conexión a MariaDB, que por defecto son los de XAMPP: servidor `localhost`, usuario `root` sin contraseña y base `aw_practica`. Si tu MariaDB usa otros, se cambian en el `.env`. También lleva `SESSION_SECRET`, el texto con el que se firma la sesión: sin él, el servidor no arranca (en el `.env.example` ya viene uno de ejemplo). El `.env` no se sube a GitHub ni se incluye en la entrega.
 
 4. Abrir el **panel de control de XAMPP** y arrancar **MySQL** (Start). Tiene que ponerse en verde.
 5. Abrir phpMyAdmin (http://localhost/phpmyadmin), pestaña **Importar**, y cargar los dos ficheros de `db/` **en este orden**:
@@ -67,6 +67,7 @@ Los carga `db/aw_datos.sql`. Todos los usuarios tienen la contraseña `Aula2026!
 |---|---|
 | `No se pudo conectar a MariaDB` al arrancar | MySQL no está arrancado en XAMPP, o el `.env` tiene otro usuario, contraseña o puerto. |
 | `Unknown database 'aw_practica'` | No se ha importado `db/aw_practica.sql`. |
+| `Falta SESSION_SECRET en el .env` | El `.env` no tiene esa línea. Copiar de nuevo `.env.example` como `.env`. |
 | `node: bad option: --env-file` | Node es anterior a la 20.6. Actualizar Node. |
 | `EADDRINUSE` | El puerto 3000 está ocupado. Cerrar la otra aplicación o añadir `PORT=3001` al `.env`. |
 | La página sale sin menú | Se ha abierto el HTML con doble clic. Hay que abrirlo desde http://localhost:3000. |

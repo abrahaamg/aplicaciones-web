@@ -102,7 +102,7 @@ function pintarMatriculas(matriculas) {
     cuerpo.append(...matriculas.map(crearFila));
     tabla.append(leyenda, cabecera, cuerpo);
 
-    const envoltorio = crearElemento('div', 'table-responsive');
+    const envoltorio = crearElemento('div', 'table-responsive position-relative');
     envoltorio.append(tabla);
     listaMatriculas.replaceChildren(envoltorio);
 }

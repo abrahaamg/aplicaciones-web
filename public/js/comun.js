@@ -1,5 +1,5 @@
 const CLAVE_PREFERENCIAS = 'preferencias';
-// Copia de la sesión del servidor para pintar el menú sin esperar. Solo muestra u oculta cosas: decide el servidor
+// copia de la sesión solo para pintar el menú; decide el servidor
 const CLAVE_SESION = 'sesion';
 
 function leerSesion() {
@@ -91,7 +91,7 @@ function leerPreferencias() {
     return preferencias;
 }
 
-// Guarda las preferencias. Devuelve false si el navegador no deja (modo privado, por ejemplo).
+// devuelve false si el navegador no deja guardar (modo privado)
 function guardarPreferencias(preferencias) {
     try {
         localStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify(preferencias));
@@ -155,8 +155,7 @@ function mostrarAlerta(mensaje, tipo = 'danger') {
     }
 }
 
-// Ventana modal de confirmación: devuelve true si se confirma. Si ya hay una abierta contesta false,
-// para que un doble clic no ejecute la acción dos veces
+// si ya hay una abierta devuelve false, para que un doble clic no la ejecute dos veces
 let confirmacionAbierta = false;
 
 function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }) {

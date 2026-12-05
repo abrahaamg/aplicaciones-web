@@ -7,7 +7,7 @@ const LIMITES = { nombre: 100, email: 150, especialidad: 100, telefono: 20 };
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORMATO_TELEFONO = /^[\d\s+()-]+$/;
 
-// Regla 8 del SQL del profe: la foto es una ruta y solo de un fichero que ya exista en public/img/docentes
+// la foto solo puede ser un fichero que ya esté en public/img/docentes
 const CARPETA_FOTOS = path.join(__dirname, '..', 'public', 'img', 'docentes');
 const FORMATO_FOTO = /^img\/docentes\/([\w-]+\.(?:png|jpe?g|webp))$/;
 
@@ -28,7 +28,7 @@ function textoLimpio(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
 
-// Se compara con la lista de ficheros porque existsSync en Windows no distingue mayúsculas
+// existsSync en Windows no distingue mayúsculas
 function fotoValida(foto) {
     const partes = FORMATO_FOTO.exec(foto);
     return partes !== null && fs.readdirSync(CARPETA_FOTOS).includes(partes[1]);
@@ -77,7 +77,7 @@ function validarDocente(datos) {
     return docente;
 }
 
-// El correo es UNIQUE: se mira antes para dar un mensaje claro y, si aun así chocan dos a la vez, lo para la base (error 1062)
+// se mira antes para dar un mensaje claro; si chocan dos a la vez, lo para la base
 async function guardarSinRepetirEmail(docente, idDocente, guardar) {
     if (await docentes.existeEmail(docente.email, idDocente)) {
         throw errorHttp(409, 'Ya hay otro docente con el correo ' + docente.email + '.');

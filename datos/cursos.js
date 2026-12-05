@@ -1,6 +1,6 @@
 const { pool } = require('../config/database');
 
-// activas = ocupan plaza; total (también canceladas) = impide borrar el curso
+// activas ocupan plaza; total (con canceladas) impide borrar
 const SELECT_CURSOS =
     `SELECT c.id_curso, c.id_docente, c.id_aula, c.nombre, c.descripcion, c.fecha_inicio,
         c.fecha_fin, c.horario, c.plazas, c.imagen, c.estado,

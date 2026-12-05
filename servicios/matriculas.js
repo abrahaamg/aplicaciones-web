@@ -9,7 +9,7 @@ function leerId(valor) {
     return Number(texto);
 }
 
-// Solo los alumnos tienen matrículas (regla 1 del SQL del profe) y tienen que seguir activos
+// solo los alumnos activos pueden tener matrículas
 async function comprobarAlumno(usuarioSesion) {
     const usuario = await usuarios.buscarPorId(usuarioSesion.id_usuario);
     if (!usuario || !usuario.activo) {

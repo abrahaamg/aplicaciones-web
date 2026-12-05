@@ -119,7 +119,7 @@ async function editar(idTexto, datos) {
             throw errorHttp(404, 'No existe esa aula.');
         }
         await comprobarNombre(aula, idAula, conexion);
-        // Regla 10 del SQL del profe: ningún curso con más plazas que su aula (cuentan también los inactivos)
+        // ningún curso, ni siquiera inactivo, puede tener más plazas que el aula
         const mayor = cursosDelAula[0];
         if (mayor && aula.capacidad < mayor.plazas) {
             throw errorHttp(409, 'El curso "' + mayor.nombre + '" de esta aula tiene ' + mayor.plazas +

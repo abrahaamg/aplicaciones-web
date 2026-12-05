@@ -36,7 +36,7 @@ const TIPOS = [
     }
 ];
 
-// MariaDB devuelve activo como 1/0 y el JSON como true/false
+// MariaDB da 1/0 y el JSON true/false
 function mismoValor(a, b) {
     const normalizar = (valor) => (typeof valor === 'boolean' ? Number(valor) : valor);
     return normalizar(a) === normalizar(b);

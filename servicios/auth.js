@@ -82,7 +82,7 @@ async function registrar(datos) {
     };
 }
 
-// Hash de mentira para comparar cuando el usuario no existe: así tarda lo mismo y no se sabe qué correos están registrados
+// hash falso para que tarde lo mismo aunque el correo no exista
 const HASH_RELLENO = bcrypt.hashSync('relleno-sin-usuario', COSTE_BCRYPT);
 
 async function comprobarPassword(usuario, password) {

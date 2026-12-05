@@ -67,7 +67,7 @@ async function cambiarPassword(idUsuario, datos) {
         throw errorHttp(401, 'Tu sesión ya no es válida. Vuelve a iniciar sesión.');
     }
 
-    // 400 y no 401: la sesión es buena, lo que falla es el dato del formulario
+    // 400 y no 401: la sesión es válida, falla el dato
     if (!(await comprobarPassword(usuario, actual))) {
         throw errorHttp(400, 'La contraseña actual no es correcta.');
     }

@@ -14,7 +14,7 @@ async function listarCursosDeAulas() {
     );
 }
 
-// El curso con más plazas primero: es el que limita cuánto se puede bajar la capacidad
+// el curso con más plazas va primero: limita la capacidad mínima
 async function listarCursosDeAula(idAula, conexion = pool, bloquear = false) {
     return conexion.query(
         `SELECT id_curso, nombre, plazas, estado
@@ -71,7 +71,7 @@ async function crear(aula, comprobar) {
     });
 }
 
-// Con enExclusiva el aula y sus cursos quedan bloqueados mientras se comprueba y se guarda, para que no le pongan un curso ni suban plazas por medio
+// con enExclusiva se bloquean el aula y sus cursos mientras se comprueba y se guarda
 async function actualizar(idAula, aula, comprobar) {
     await enExclusiva(async (conexion) => {
         const actual = await buscarPorId(idAula, conexion);

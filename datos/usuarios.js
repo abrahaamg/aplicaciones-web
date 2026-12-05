@@ -77,8 +77,8 @@ async function listar(buscar = '') {
     );
 }
 
-// Transacción que bloquea a los admins activos y al usuario, para que dos cambios a la vez no dejen al centro sin administrador.
-// comprobar lanza el error si el cambio no se puede hacer
+// bloquea a los admins activos para que dos cambios a la vez no dejen al centro sin administrador
+// comprobar lanza el error si no se puede
 async function modificar(idUsuario, cambios, comprobar) {
     const conexion = await pool.getConnection();
     try {

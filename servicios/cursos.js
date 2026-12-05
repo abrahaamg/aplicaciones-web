@@ -8,7 +8,7 @@ const { errorHttp } = require('../middlewares/errores');
 const ESTADOS = ['activo', 'inactivo'];
 const LIMITES = { nombre: 100, descripcion: 500, horario: 100 };
 
-// Regla 8 del SQL del profe: la imagen es una ruta y solo de un fichero que ya exista en public/img/cursos
+// la imagen solo puede ser un fichero que ya esté en public/img/cursos
 const CARPETA_IMAGENES = path.join(__dirname, '..', 'public', 'img', 'cursos');
 const FORMATO_IMAGEN = /^img\/cursos\/([\w-]+\.(?:png|jpe?g|webp))$/;
 
@@ -19,7 +19,7 @@ function fechaDeHoy() {
         String(hoy.getDate()).padStart(2, '0');
 }
 
-// '2026-02-30' parece válida pero no existe
+// evita fechas como 2026-02-30
 function esFecha(texto) {
     if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
     const fecha = new Date(texto + 'T00:00:00Z');
@@ -43,7 +43,7 @@ function textoLimpio(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
 
-// Se compara con la lista de ficheros porque existsSync en Windows no distingue mayúsculas
+// existsSync en Windows no distingue mayúsculas
 function imagenValida(imagen) {
     const partes = FORMATO_IMAGEN.exec(imagen);
     return partes !== null && fs.readdirSync(CARPETA_IMAGENES).includes(partes[1]);
@@ -94,7 +94,7 @@ function validarCurso(datos) {
     return curso;
 }
 
-// Reglas que necesitan la base. Lo que no cambia al editar no se vuelve a exigir (docente dado de baja, fecha ya pasada...)
+// lo que no cambia al editar no se vuelve a exigir (docente dado de baja, fecha ya pasada...)
 async function comprobarReglas(curso, actual, idCurso, conexion) {
     const cambia = (campo) => actual === null || actual[campo] !== curso[campo];
 
@@ -127,7 +127,7 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
     if (cambia('id_aula') && aula.estado !== 'activa') {
         throw errorHttp(409, 'El aula ' + aula.nombre + ' está inactiva: elige otra.');
     }
-    // Regla 10 del SQL del profe. Solo si cambian aula o plazas, para poder editar un curso aunque luego hayan bajado la capacidad
+    // solo si cambian aula o plazas, para poder editar un curso aunque luego bajen la capacidad del aula
     if ((cambia('id_aula') || cambia('plazas')) && curso.plazas > aula.capacidad) {
         throw errorHttp(409, 'En el aula ' + aula.nombre + ' caben ' + aula.capacidad +
             ' personas: el curso no puede tener más plazas.');

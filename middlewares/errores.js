@@ -4,7 +4,7 @@ function errorHttp(estado, mensaje) {
     return error;
 }
 
-// Va el último en index.js. Los errores sin código (MariaDB, bugs) salen en la terminal y el usuario ve un 500 genérico
+// los errores inesperados salen por consola y el usuario ve un 500 genérico
 function manejarErrores(error, req, res, next) {
     if (res.headersSent) {
         return next(error);

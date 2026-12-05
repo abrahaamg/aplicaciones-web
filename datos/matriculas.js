@@ -13,7 +13,7 @@ async function listarDeUsuario(idUsuario) {
     );
 }
 
-// Matricula o reactiva una cancelada. Bloquea el curso para que no bajen las plazas ni se llene mientras tanto
+// reactiva si estaba cancelada; bloquea el curso para que no se llene mientras tanto
 async function matricular(idUsuario, idCurso, comprobar) {
     const conexion = await pool.getConnection();
     try {

@@ -9,7 +9,7 @@ function exigirSesion(req, res, next) {
     next();
 }
 
-// El rol se mira en la base y no en la sesión, para que un admin degradado o desactivado pierda el acceso al momento
+// el rol se mira en la base para que un admin degradado o desactivado pierda el acceso al momento
 async function exigirAdmin(req, res, next) {
     try {
         if (!req.session.usuario) {
@@ -39,7 +39,7 @@ function protegerPaginas(req, res, next) {
         return next();
     }
 
-    // Se mira el fichero que serviría express.static (sin %XX ni ../ y en minúsculas, porque en Windows ADMIN.html es admin.html)
+    // en Windows ADMIN.html es admin.html, así que se compara en minúsculas
     let ruta;
     try {
         ruta = path.posix.normalize(decodeURIComponent(req.path));

@@ -25,7 +25,7 @@ async function ocupacionCursos() {
     );
 }
 
-// ocupación del aula = media de lo llenos que están sus cursos activos
+// ocupación = media de lo llenos que están sus cursos activos
 async function ocupacionAulas() {
     return pool.query(
         `SELECT * FROM (

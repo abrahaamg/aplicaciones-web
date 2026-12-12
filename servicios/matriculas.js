@@ -1,4 +1,4 @@
-const { pool } = require('../config/database');
+const { pool } = require('../datos/database');
 const usuarios = require('./usuarios');
 const { errorHttp } = require('./errores');
 

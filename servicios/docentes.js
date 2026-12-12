@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { pool } = require('../config/database');
+const { pool } = require('../datos/database');
 const { errorHttp } = require('./errores');
 
 const LIMITES = { nombre: 100, email: 150, especialidad: 100, telefono: 20 };

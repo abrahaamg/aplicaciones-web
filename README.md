@@ -56,6 +56,6 @@ La contraseña de los dos es `Aula2026!`.
 ## Carpetas
 
 - `index.js`: arranque del servidor.
-- `routes/`, `servicios/`, `config/`: la API. La ruta recibe la petición y comprueba el acceso, y el servicio valida, aplica las reglas y hace las consultas SQL.
+- `routes/`, `servicios/`, `datos/`: la API (la conexión a MariaDB está en `datos/database.js`). La ruta recibe la petición y comprueba el acceso, y el servicio valida, aplica las reglas y hace las consultas SQL.
 - `public/`: lo que ve el navegador (páginas, estilos, scripts e imágenes).
 - `datos/`: scripts SQL y los JSON de ejemplo para importar.

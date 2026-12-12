@@ -282,3 +282,8 @@ if (formulario && accesoPermitido) {
     iniciarAdministracionDocentes();
 }
 
+document.getElementById('exportar-json').addEventListener('click', function () {
+    exportarJson('docentes.json', docentes.map(function (d) {
+        return { id_docente: d.id_docente, nombre: d.nombre, email: d.email, especialidad: d.especialidad, telefono: d.telefono, foto: d.foto, activo: Boolean(d.activo) };
+    }));
+});

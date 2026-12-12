@@ -384,3 +384,8 @@ if (formularioAula && accesoPermitido) {
     iniciarAdministracionAulas();
 }
 
+document.getElementById('exportar-json').addEventListener('click', function () {
+    exportarJson('aulas.json', aulas.map(function (a) {
+        return { id_aula: a.id_aula, nombre: a.nombre, edificio: a.edificio, planta: a.planta, capacidad: a.capacidad, equipamiento: a.equipamiento, estado: a.estado };
+    }));
+});

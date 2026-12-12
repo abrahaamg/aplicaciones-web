@@ -491,3 +491,8 @@ if (formularioCurso && accesoPermitido) {
     iniciarAdministracion();
 }
 
+document.getElementById('exportar-json').addEventListener('click', function () {
+    exportarJson('cursos.json', cursos.map(function (c) {
+        return { id_curso: c.id_curso, id_docente: c.id_docente, id_aula: c.id_aula, nombre: c.nombre, descripcion: c.descripcion, fecha_inicio: c.fecha_inicio, fecha_fin: c.fecha_fin, horario: c.horario, plazas: c.plazas, imagen: c.imagen, estado: c.estado };
+    }));
+});

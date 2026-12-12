@@ -39,6 +39,25 @@ function crearCelda(texto) {
     return celda;
 }
 
+function crearCeldaFoto(usuario) {
+    const celda = document.createElement('td');
+    if (usuario.foto) {
+        const foto = document.createElement('img');
+        foto.src = usuario.foto;
+        foto.alt = 'Foto de ' + usuario.nombre;
+        foto.width = 40;
+        foto.height = 40;
+        foto.className = 'rounded-circle foto-alumno';
+        celda.appendChild(foto);
+    } else {
+        const icono = document.createElement('i');
+        icono.className = 'bi bi-person-circle fs-2 text-secondary';
+        icono.setAttribute('aria-hidden', 'true');
+        celda.appendChild(icono);
+    }
+    return celda;
+}
+
 function crearCeldaInsignia(texto, clase) {
     const celda = document.createElement('td');
     const insignia = document.createElement('span');
@@ -70,6 +89,7 @@ function crearFila(usuario) {
     );
 
     fila.append(
+        crearCeldaFoto(usuario),
         crearCelda(usuario.nombre),
         crearCelda(usuario.email),
         crearCeldaInsignia(usuario.rol === 'admin' ? 'Administración' : 'Alumno',

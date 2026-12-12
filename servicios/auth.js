@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
-const usuarios = require('../datos/usuarios');
-const { errorHttp } = require('../middlewares/errores');
+const usuarios = require('./usuarios');
+const { errorHttp } = require('./errores');
 
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COSTE_BCRYPT = 10;
@@ -82,7 +82,6 @@ async function registrar(datos) {
     };
 }
 
-// hash falso para que tarde lo mismo aunque el correo no exista
 const HASH_RELLENO = bcrypt.hashSync('relleno-sin-usuario', COSTE_BCRYPT);
 
 async function comprobarPassword(usuario, password) {

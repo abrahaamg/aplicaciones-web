@@ -28,7 +28,6 @@ function validarApellidos() {
     return textoConLetras(apellidos, 50);
 }
 
-// El navegador da por bueno "a@b"; aquí se pide además un punto en el dominio
 function validarEmail() {
     const valor = email.value.trim();
     const invalido = !email.checkValidity() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);

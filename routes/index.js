@@ -1,4 +1,3 @@
-
 const express = require('express');
 
 const router = express.Router();
@@ -13,4 +12,29 @@ router.use('/matriculas', require('./matriculas'));
 router.use('/perfil', require('./perfil'));
 router.use('/usuarios', require('./usuarios'));
 
-module.exports = router;
+function noEncontrado(req, res) {
+    res.status(404).json({ error: 'No existe la ruta ' + req.method + ' ' + req.originalUrl + '.' });
+}
+
+function manejarErrores(error, req, res, next) {
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (error.type === 'entity.parse.failed') {
+        return res.status(400).json({ error: 'Los datos enviados no son un JSON válido.' });
+    }
+
+    if (error.type === 'entity.too.large') {
+        return res.status(413).json({ error: 'Los datos enviados son demasiado grandes.' });
+    }
+
+    if (!error.estado || error.estado >= 500) {
+        console.error(error);
+        return res.status(500).json({ error: 'Ha ocurrido un error en el servidor. Inténtalo más tarde.' });
+    }
+
+    res.status(error.estado).json({ error: error.message });
+}
+
+module.exports = { router, noEncontrado, manejarErrores };

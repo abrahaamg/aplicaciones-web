@@ -1,7 +1,3 @@
-// Panel del modo desarrollo: atajos para probar sin pasar por los formularios.
-// Solo se carga si el modo está encendido (ver cargarModoDev en js/components.js).
-
-// Entra de verdad con un usuario de db/aw_datos.sql (la contraseña de todos está en el README)
 async function entrarComo(correo) {
     const respuesta = await pedirApi('/api/auth/login', {
         metodo: 'POST',
@@ -45,12 +41,11 @@ function crearPanelDev() {
         boton.type = 'button';
         boton.className = 'btn btn-sm btn-outline-secondary';
         boton.textContent = texto;
-        // Recarga sin ?dev=1 en la dirección: si no, "Apagar modo dev" lo volvería a encender
         boton.addEventListener('click', async function () {
             try {
                 await accion();
             } catch {
-                return; // pedirApi ya ha enseñado el error
+                return;
             }
             const direccion = new URL(location.href);
             direccion.searchParams.delete('dev');

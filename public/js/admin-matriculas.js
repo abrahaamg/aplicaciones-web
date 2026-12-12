@@ -2,7 +2,6 @@ const listaMatriculas = document.getElementById('lista-matriculas');
 const filtroCurso = document.getElementById('filtro-curso');
 const filtroAlumno = document.getElementById('filtro-alumno');
 
-// Igual que en admin.js: si la sesión caduca con la página abierta se vuelve al login
 const accesoPermitido = esAdmin();
 if (!accesoPermitido) {
     if (leerSesion() === null) {
@@ -12,7 +11,6 @@ if (!accesoPermitido) {
     }
 }
 
-// Para que una respuesta lenta de una búsqueda anterior no pise a la última
 let peticion = 0;
 
 function crearElemento(etiqueta, clase, texto) {

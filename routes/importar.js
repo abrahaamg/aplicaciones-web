@@ -1,6 +1,6 @@
 const express = require('express');
 const servicioImportar = require('../servicios/importar');
-const { exigirAdmin } = require('../middlewares/acceso');
+const { exigirAdmin } = require('./acceso');
 
 const router = express.Router();
 

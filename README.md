@@ -19,7 +19,7 @@ Aplicación web para consultar los cursos, docentes y aulas de un centro de form
 
 3. Comprobar el fichero `.env`. Ya trae los datos de XAMPP (servidor `localhost`, usuario `root` sin contraseña y base `aw_practica`) y el texto con el que se firma la sesión (`SESSION_SECRET`). Solo hay que tocarlo si tu MariaDB es distinta. Si faltara, se copia `.env.example` como `.env`.
 4. Abrir XAMPP y arrancar **MySQL**.
-5. Entrar en http://localhost/phpmyadmin, ir a **Importar** y cargar estos dos ficheros de la carpeta `db`, en este orden:
+5. Entrar en http://localhost/phpmyadmin, ir a **Importar** y cargar estos dos ficheros de la carpeta `datos`, en este orden:
    1. `aw_practica.sql` (crea la base `aw_practica` y las tablas).
    2. `aw_datos.sql` (datos de prueba: usuarios, docentes, aulas, cursos y matrículas).
 
@@ -56,6 +56,6 @@ La contraseña de los dos es `Aula2026!`.
 ## Carpetas
 
 - `index.js`: arranque del servidor.
-- `routes/`, `servicios/`, `datos/`, `middlewares/`, `config/`: la API. La ruta recibe la petición, el servicio valida y aplica las reglas, y `datos` hace las consultas SQL.
+- `routes/`, `servicios/`, `config/`: la API. La ruta recibe la petición y comprueba el acceso, y el servicio valida, aplica las reglas y hace las consultas SQL.
 - `public/`: lo que ve el navegador (páginas, estilos, scripts e imágenes).
-- `db/`: scripts SQL y los JSON de ejemplo para importar.
+- `datos/`: scripts SQL y los JSON de ejemplo para importar.

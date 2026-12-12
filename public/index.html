@@ -10,13 +10,10 @@
     <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <!-- CABECERA: igual en todas las páginas, se carga desde components/navbar.html -->
     <div id="navbar"></div>
 
-    <!-- CONTENIDO: lo único que cambia entre páginas -->
     <main id="contenido" class="flex-grow-1">
 
-        <!-- Presentación y accesos directos -->
         <section class="portada py-5" aria-labelledby="titulo-portada">
             <div class="container">
                 <div class="row g-4 align-items-center">
@@ -40,7 +37,6 @@
             </div>
         </section>
 
-        <!-- Agenda y novedades -->
         <section class="container my-5" aria-label="Agenda y novedades">
             <div class="row g-4 g-lg-5">
                 <div class="col-lg-6">
@@ -75,12 +71,10 @@
             </div>
         </section>
 
-        <!-- Cifras del centro -->
         <section class="bg-superficie py-5" aria-labelledby="titulo-cifras">
             <div class="container">
                 <h2 id="titulo-cifras" class="titulo-seccion">El centro en cifras</h2>
                 <div class="row g-4 text-center">
-                    <!-- Las cifras las calcula js/portada.js a partir de los datos -->
                     <div class="col-6 col-md-3">
                         <p class="cifra mb-0" id="cifra-cursos">-</p>
                         <p>cursos abiertos en la oferta formativa</p>
@@ -101,7 +95,6 @@
             </div>
         </section>
 
-        <!-- Oferta por áreas -->
         <section class="container my-5" aria-labelledby="titulo-areas">
             <h2 id="titulo-areas" class="titulo-seccion">Estudia con nosotros</h2>
             <div class="row g-4">
@@ -136,7 +129,6 @@
         </section>
     </main>
 
-    <!-- PIE: igual en todas las páginas, se carga desde components/footer.html -->
     <div id="footer"></div>
 
     <script src="js/bootstrap.bundle.min.js"></script>

@@ -1,6 +1,6 @@
 const express = require('express');
 const servicioDocentes = require('../servicios/docentes');
-const { exigirAdmin } = require('../middlewares/acceso');
+const { exigirAdmin } = require('./acceso');
 
 const router = express.Router();
 
@@ -12,7 +12,6 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-// Va antes de /:id para que "fotos" no se tome por un id
 router.get('/fotos', exigirAdmin, (req, res, next) => {
     try {
         res.json(servicioDocentes.listarFotos());

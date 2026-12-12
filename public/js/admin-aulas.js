@@ -31,8 +31,6 @@ function nombreRepetido(nombre, original) {
     });
 }
 
-// Qué falla en la capacidad, o '' si está bien. Al editar no puede quedar por debajo
-// de las plazas de ningún curso del aula.
 function mensajeCapacidad(texto, original) {
     const capacidad = Number(texto);
     if (texto === '' || !Number.isInteger(capacidad) || capacidad < 1 || capacidad > CAPACIDAD_MAXIMA) {
@@ -324,8 +322,6 @@ async function ofrecerDesactivar(aula) {
     if (!seguro) return;
 
     try {
-        // Se pide el aula otra vez: si otro administrador la ha cambiado desde que se abrió
-        // la página, se desactiva sin pisar sus cambios con la copia vieja
         const actual = await pedirApi('/api/aulas/' + aula.id_aula);
         await pedirApi('/api/aulas/' + aula.id_aula, {
             metodo: 'PUT',

@@ -1,6 +1,6 @@
 const path = require('path');
-const usuarios = require('../datos/usuarios');
-const { errorHttp } = require('./errores');
+const usuarios = require('../servicios/usuarios');
+const { errorHttp } = require('../servicios/errores');
 
 function exigirSesion(req, res, next) {
     if (!req.session.usuario) {
@@ -9,7 +9,6 @@ function exigirSesion(req, res, next) {
     next();
 }
 
-// el rol se mira en la base para que un admin degradado o desactivado pierda el acceso al momento
 async function exigirAdmin(req, res, next) {
     try {
         if (!req.session.usuario) {
@@ -39,7 +38,6 @@ function protegerPaginas(req, res, next) {
         return next();
     }
 
-    // en Windows ADMIN.html es admin.html, así que se compara en minúsculas
     let ruta;
     try {
         ruta = path.posix.normalize(decodeURIComponent(req.path));

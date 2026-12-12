@@ -24,7 +24,6 @@
       <h1>Usuarios</h1>
       <p>Usuarios registrados, del más reciente al más antiguo. No se borran: se desactivan.</p>
 
-      <!-- Formulario para editar un usuario; se abre con el botón Editar de su fila -->
       <div class="card card-body mb-4" id="panel-edicion" hidden>
         <h2 class="h5" id="titulo-edicion" tabindex="-1">Editar usuario</h2>
         <form id="formulario-usuario" novalidate>
@@ -72,6 +71,7 @@
           <caption id="resumen-usuarios">Cargando usuarios...</caption>
           <thead>
             <tr>
+              <th scope="col">Foto</th>
               <th scope="col">Nombre</th>
               <th scope="col">Correo</th>
               <th scope="col">Rol</th>
@@ -80,7 +80,6 @@
               <th scope="col">Acciones</th>
             </tr>
           </thead>
-          <!-- Las filas las pinta admin-usuarios.js -->
           <tbody id="lista-usuarios"></tbody>
         </table>
       </div>

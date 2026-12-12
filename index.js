@@ -3,9 +3,8 @@ const path = require('path');
 const morgan = require('morgan');
 const session = require('express-session');
 const { comprobarConexion } = require('./config/database');
-const noEncontrado = require('./middlewares/no-encontrado');
-const { manejarErrores } = require('./middlewares/errores');
-const { protegerPaginas } = require('./middlewares/acceso');
+const { router, noEncontrado, manejarErrores } = require('./routes');
+const { protegerPaginas } = require('./routes/acceso');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,11 +23,10 @@ app.use(session({
     saveUninitialized: false
 }));
 
-// protegerPaginas va antes para que las páginas privadas no se sirvan sin sesión
 app.use(protegerPaginas);
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/api', require('./routes'));
+app.use('/api', router);
 
 app.use(noEncontrado);
 app.use(manejarErrores);

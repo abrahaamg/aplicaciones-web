@@ -1,16 +1,54 @@
 const fs = require('fs');
 const path = require('path');
-const cursos = require('../datos/cursos');
-const docentes = require('../datos/docentes');
-const aulas = require('../datos/aulas');
-const { errorHttp } = require('../middlewares/errores');
+const { pool } = require('../config/database');
+const docentes = require('./docentes');
+const aulas = require('./aulas');
+const { errorHttp } = require('./errores');
 
 const ESTADOS = ['activo', 'inactivo'];
 const LIMITES = { nombre: 100, descripcion: 500, horario: 100 };
 
-// la imagen solo puede ser un fichero que ya esté en public/img/cursos
 const CARPETA_IMAGENES = path.join(__dirname, '..', 'public', 'img', 'cursos');
 const FORMATO_IMAGEN = /^img\/cursos\/([\w-]+\.(?:png|jpe?g|webp))$/;
+
+const SELECT_CURSOS =
+    `SELECT c.id_curso, c.id_docente, c.id_aula, c.nombre, c.descripcion, c.fecha_inicio,
+        c.fecha_fin, c.horario, c.plazas, c.imagen, c.estado,
+        d.nombre AS docente, a.nombre AS aula,
+        (SELECT COUNT(*) FROM matriculas m
+            WHERE m.id_curso = c.id_curso AND m.estado = 'activa') AS matriculas_activas,
+        (SELECT COUNT(*) FROM matriculas m WHERE m.id_curso = c.id_curso) AS matriculas_total
+    FROM cursos c
+    JOIN docentes d ON d.id_docente = c.id_docente
+    JOIN aulas a ON a.id_aula = c.id_aula`;
+
+async function buscarPorId(idCurso) {
+    const cursos = await pool.query(SELECT_CURSOS + ' WHERE c.id_curso = ?', [idCurso]);
+    return cursos[0] || null;
+}
+
+async function existeNombre(nombre, idCursoExcluido, conexion) {
+    const filas = await conexion.query(
+        'SELECT 1 FROM cursos WHERE nombre = ? AND id_curso <> ? LIMIT 1',
+        [nombre, idCursoExcluido]
+    );
+    return filas.length > 0;
+}
+
+async function enTransaccion(trabajo) {
+    const conexion = await pool.getConnection();
+    try {
+        await conexion.beginTransaction();
+        const resultado = await trabajo(conexion);
+        await conexion.commit();
+        return resultado;
+    } catch (error) {
+        await conexion.rollback();
+        throw error;
+    } finally {
+        conexion.release();
+    }
+}
 
 function fechaDeHoy() {
     const hoy = new Date();
@@ -19,7 +57,6 @@ function fechaDeHoy() {
         String(hoy.getDate()).padStart(2, '0');
 }
 
-// evita fechas como 2026-02-30
 function esFecha(texto) {
     if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
     const fecha = new Date(texto + 'T00:00:00Z');
@@ -43,7 +80,6 @@ function textoLimpio(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
 
-// existsSync en Windows no distingue mayúsculas
 function imagenValida(imagen) {
     const partes = FORMATO_IMAGEN.exec(imagen);
     return partes !== null && fs.readdirSync(CARPETA_IMAGENES).includes(partes[1]);
@@ -94,7 +130,6 @@ function validarCurso(datos) {
     return curso;
 }
 
-// lo que no cambia al editar no se vuelve a exigir (docente dado de baja, fecha ya pasada...)
 async function comprobarReglas(curso, actual, idCurso, conexion) {
     const cambia = (campo) => actual === null || actual[campo] !== curso[campo];
 
@@ -110,7 +145,7 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
 
     const docente = await docentes.buscarPorId(curso.id_docente, conexion);
     const aula = await aulas.buscarPorId(curso.id_aula, conexion, true);
-    const repetido = await cursos.existeNombre(curso.nombre, idCurso, conexion);
+    const repetido = await existeNombre(curso.nombre, idCurso, conexion);
 
     if (!docente) {
         throw errorHttp(400, 'El docente elegido no existe.');
@@ -127,7 +162,6 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
     if (cambia('id_aula') && aula.estado !== 'activa') {
         throw errorHttp(409, 'El aula ' + aula.nombre + ' está inactiva: elige otra.');
     }
-    // solo si cambian aula o plazas, para poder editar un curso aunque luego bajen la capacidad del aula
     if ((cambia('id_aula') || cambia('plazas')) && curso.plazas > aula.capacidad) {
         throw errorHttp(409, 'En el aula ' + aula.nombre + ' caben ' + aula.capacidad +
             ' personas: el curso no puede tener más plazas.');
@@ -135,11 +169,11 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
 }
 
 async function listar() {
-    return cursos.listar();
+    return pool.query(SELECT_CURSOS + ' ORDER BY c.fecha_inicio, c.nombre');
 }
 
 async function ver(idTexto) {
-    const curso = await cursos.buscarPorId(leerIdCurso(idTexto));
+    const curso = await buscarPorId(leerIdCurso(idTexto));
     if (!curso) {
         throw errorHttp(404, 'No existe ese curso.');
     }
@@ -162,26 +196,54 @@ async function avisarSiChocan(promesa) {
 
 async function crear(datos, idImportado = null) {
     const curso = { ...validarCurso(datos), id_curso: idImportado };
-    const idCurso = await avisarSiChocan(cursos.crear(curso, (conexion) => comprobarReglas(curso, null, 0, conexion)));
-    return cursos.buscarPorId(idCurso);
+    const idCurso = await avisarSiChocan(enTransaccion(async (conexion) => {
+        await comprobarReglas(curso, null, 0, conexion);
+        const resultado = await conexion.query(
+            `INSERT INTO cursos (id_curso, id_docente, id_aula, nombre, descripcion, fecha_inicio, fecha_fin,
+                horario, plazas, imagen, estado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [curso.id_curso, curso.id_docente, curso.id_aula, curso.nombre, curso.descripcion, curso.fecha_inicio,
+                curso.fecha_fin, curso.horario, curso.plazas, curso.imagen, curso.estado]
+        );
+        return resultado.insertId;
+    }));
+    return buscarPorId(idCurso);
 }
 
 async function editar(idTexto, datos) {
     const idCurso = leerIdCurso(idTexto);
     const curso = validarCurso(datos);
 
-    await avisarSiChocan(cursos.actualizar(idCurso, curso, async (conexion, actual, activas) => {
+    await avisarSiChocan(enTransaccion(async (conexion) => {
+        const filas = await conexion.query(
+            `SELECT id_curso, id_docente, id_aula, descripcion, fecha_inicio, horario, plazas
+            FROM cursos WHERE id_curso = ? FOR UPDATE`,
+            [idCurso]
+        );
+        const [{ activas }] = await conexion.query(
+            `SELECT COUNT(*) AS activas FROM matriculas WHERE id_curso = ? AND estado = 'activa'`,
+            [idCurso]
+        );
+        const actual = filas[0] || null;
         if (!actual) {
             throw errorHttp(404, 'No existe ese curso.');
         }
         await comprobarReglas(curso, actual, idCurso, conexion);
-        if (curso.plazas < activas) {
+        if (curso.plazas < Number(activas)) {
             throw errorHttp(409, 'El curso ya tiene ' + activas +
                 ' matrículas activas: no puede tener menos plazas.');
         }
+
+        await conexion.query(
+            `UPDATE cursos SET id_docente = ?, id_aula = ?, nombre = ?, descripcion = ?,
+                fecha_inicio = ?, fecha_fin = ?, horario = ?, plazas = ?, imagen = ?, estado = ?
+            WHERE id_curso = ?`,
+            [curso.id_docente, curso.id_aula, curso.nombre, curso.descripcion, curso.fecha_inicio,
+                curso.fecha_fin, curso.horario, curso.plazas, curso.imagen, curso.estado, idCurso]
+        );
     }));
 
-    return cursos.buscarPorId(idCurso);
+    return buscarPorId(idCurso);
 }
 
 const MENSAJE_CON_MATRICULAS = 'Este curso tiene matrículas (aunque estén canceladas) y no se puede borrar. Puedes desactivarlo.';
@@ -193,7 +255,8 @@ async function borrar(idTexto) {
     }
 
     try {
-        if (await cursos.borrar(curso.id_curso) === 0) {
+        const resultado = await pool.query('DELETE FROM cursos WHERE id_curso = ?', [curso.id_curso]);
+        if (resultado.affectedRows === 0) {
             throw errorHttp(404, 'No existe ese curso.');
         }
     } catch (error) {
@@ -204,4 +267,4 @@ async function borrar(idTexto) {
     }
 }
 
-module.exports = { listar, ver, crear, editar, borrar, validarCurso };
+module.exports = { listar, buscarPorId, ver, crear, editar, borrar, validarCurso };

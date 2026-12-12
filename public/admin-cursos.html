@@ -38,7 +38,6 @@
     Añadir curso
   </button>
 
-  <!-- Formulario desplegable -->
   <div class="collapse mb-4" id="formulario-desplegable">
     <div class="card card-body">
 
@@ -99,7 +98,6 @@
             </div>
           </div>
 
-          <!-- Días y horas: los monta admin-cursos.js, igual que en el formulario de editar -->
           <div id="hueco-horario"></div>
 
           <div class="mb-3">
@@ -111,7 +109,6 @@
               min="1"
               required
             />
-            <!-- admin-cursos.js pone aquí qué falla: menos de 1, más que la capacidad del aula... -->
             <div class="invalid-feedback">
               Introduce un número entero de plazas mayor que 0.
             </div>
@@ -141,12 +138,10 @@
   </div>
       </section>
 
-      <!-- Lista de cursos existentes -->
       <section class="mt-5">
         <h2>Cursos existentes</h2>
 
         <div id="lista-cursos" class="row g-3">
-          <!-- Los cursos se cargarán desde admin-cursos.js -->
         </div>
       </section>
     </main>

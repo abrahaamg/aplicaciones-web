@@ -24,7 +24,6 @@
         <p>Consulta tus datos y cambia tu nombre o tu contraseña.</p>
 
         <div class="row g-4">
-            <!-- Datos de la cuenta: los trae perfil.js de GET /api/perfil -->
             <section class="col-lg-6" aria-labelledby="titulo-datos">
                 <div class="card h-100">
                     <div class="card-body">
@@ -43,7 +42,6 @@
                 </div>
             </section>
 
-            <!-- Cambiar el nombre -->
             <section class="col-lg-6" aria-labelledby="titulo-nombre">
                 <div class="card h-100">
                     <div class="card-body">
@@ -63,13 +61,11 @@
                 </div>
             </section>
 
-            <!-- Cambiar la contraseña -->
             <section class="col-lg-6" aria-labelledby="titulo-password">
                 <div class="card">
                     <div class="card-body">
                         <h2 id="titulo-password" class="h5 card-title">Cambiar la contraseña</h2>
                         <form id="formulario-password" class="formulario-perfil" novalidate>
-                            <!-- Para que el gestor de contraseñas del navegador sepa de qué cuenta es -->
                             <input type="email" id="usuario-password" class="d-none" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
 
                             <div class="mb-3">

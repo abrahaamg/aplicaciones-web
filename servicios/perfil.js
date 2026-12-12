@@ -1,9 +1,9 @@
 const bcrypt = require('bcryptjs');
-const usuarios = require('../datos/usuarios');
+const usuarios = require('./usuarios');
 const { comprobarPassword, COSTE_BCRYPT } = require('./auth');
-const { errorHttp } = require('../middlewares/errores');
+const { errorHttp } = require('./errores');
 
-const MAXIMO_NOMBRE = 100; // usuarios.nombre es VARCHAR(100)
+const MAXIMO_NOMBRE = 100;
 
 function comprobarObjeto(datos) {
     if (datos === null || typeof datos !== 'object' || Array.isArray(datos)) {
@@ -67,7 +67,6 @@ async function cambiarPassword(idUsuario, datos) {
         throw errorHttp(401, 'Tu sesión ya no es válida. Vuelve a iniciar sesión.');
     }
 
-    // 400 y no 401: la sesión es válida, falla el dato
     if (!(await comprobarPassword(usuario, actual))) {
         throw errorHttp(400, 'La contraseña actual no es correcta.');
     }

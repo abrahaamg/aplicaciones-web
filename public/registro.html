@@ -10,10 +10,8 @@
     <link rel="stylesheet" href="css/estilos.css" />
   </head>
   <body class="d-flex flex-column min-vh-100">
-    <!-- CABECERA: igual en todas las páginas -->
     <div id="navbar"></div>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <main id="contenido" tabindex="-1" class="flex-grow-1 py-4">
       <div class="container">
         <nav aria-label="Ruta de navegación">
@@ -25,9 +23,7 @@
 
         <h1>Registro de usuario</h1>
 
-        <!-- Formulario de registro -->
         <form id="formulario-registro" class="formulario-registro" novalidate>
-          <!-- Nombre completo -->
           <div class="mb-3">
             <label for="nombre" class="form-label">Nombre</label>
             <input
@@ -58,7 +54,6 @@
             </div>
           </div>
 
-          <!-- Correo electrónico -->
           <div class="mb-3">
             <label for="email" class="form-label">Correo electrónico</label>
             <input
@@ -73,7 +68,6 @@
             </div>
           </div>
 
-          <!-- Contraseña -->
           <div class="mb-3">
             <label for="password" class="form-label">Contraseña</label>
             <input
@@ -89,7 +83,6 @@
             </div>
           </div>
 
-          <!-- Confirmar Contraseña -->
           <div class="mb-3">
             <label for="confirm-password" class="form-label"
               >Confirmar contraseña</label
@@ -107,13 +100,11 @@
             </div>
           </div>
 
-          <!-- Botón de envío -->
           <button type="submit" class="btn btn-primary">Registrarse</button>
         </form>
       </div>
     </main>
 
-    <!-- PIE: igual en todas las páginas -->
     <div id="footer"></div>
 
     <script src="js/bootstrap.bundle.min.js"></script>

@@ -1,6 +1,6 @@
 const express = require('express');
 const servicioEstadisticas = require('../servicios/estadisticas');
-const { exigirAdmin } = require('../middlewares/acceso');
+const { exigirAdmin } = require('./acceso');
 
 const router = express.Router();
 

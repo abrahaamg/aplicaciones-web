@@ -37,7 +37,6 @@
           Añadir aula
         </button>
 
-        <!-- Formulario desplegable -->
         <div class="collapse mb-4" id="formulario-desplegable">
           <div class="card card-body">
             <form id="formulario-aula" novalidate>
@@ -64,7 +63,6 @@
               <div class="mb-3">
                 <label for="capacidad" class="form-label">Capacidad (personas) <span class="text-danger" aria-hidden="true">*</span></label>
                 <input type="number" class="form-control" id="capacidad" min="1" max="1000" step="1" required />
-                <!-- admin-aulas.js pone aquí qué falla -->
                 <div class="invalid-feedback">Introduce un número entero entre 1 y 1000.</div>
               </div>
 
@@ -89,12 +87,10 @@
         </div>
       </section>
 
-      <!-- Lista de aulas existentes -->
       <section class="mt-4">
         <h2>Aulas existentes</h2>
 
         <div id="lista-aulas" class="row g-3">
-          <!-- Las aulas se cargan desde admin-aulas.js -->
         </div>
       </section>
     </main>

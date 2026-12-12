@@ -429,8 +429,6 @@ async function ofrecerDesactivar(curso) {
     if (!seguro) return;
 
     try {
-        // Se pide el curso otra vez: si otro administrador lo ha cambiado desde que se abrió
-        // la página, se desactiva sin pisar sus cambios con la copia vieja
         const actual = await pedirApi('/api/cursos/' + curso.id_curso);
         await pedirApi('/api/cursos/' + curso.id_curso, {
             metodo: 'PUT',

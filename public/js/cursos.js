@@ -67,8 +67,6 @@ function pintarCursos(lista, mensajeVacio = 'Todavía no hay cursos.') {
     contenedorCursos.replaceChildren(...lista.map(crearTarjeta));
 }
 
-// Si no se pueden cargar, pedirApi ya avisa: no se dice "no hay cursos" porque no se sabe.
-// El buscador espera desactivado hasta que llegan.
 async function cargarCatalogo() {
     cajaBusqueda.disabled = true;
     contenedorCursos.replaceChildren(crearElemento('p', 'col-12 text-muted', 'Cargando cursos…'));

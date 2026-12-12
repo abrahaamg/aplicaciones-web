@@ -1,6 +1,6 @@
 const express = require('express');
 const servicioPerfil = require('../servicios/perfil');
-const { exigirSesion } = require('../middlewares/acceso');
+const { exigirSesion } = require('./acceso');
 
 const router = express.Router();
 
@@ -17,7 +17,6 @@ router.get('/', async (req, res, next) => {
 router.put('/', async (req, res, next) => {
     try {
         const perfil = await servicioPerfil.cambiarNombre(req.session.usuario.id_usuario, req.body);
-        // el menú lee el nombre de la sesión
         req.session.usuario.nombre = perfil.nombre;
         res.json(perfil);
     } catch (error) {

@@ -38,7 +38,7 @@ La opción **Administración** del menú solo aparece con una cuenta de administ
 - **Usuarios:** lista con buscador por nombre o correo. Se puede editar nombre, correo y rol, y activar o desactivar la cuenta. Un administrador no puede desactivarse a sí mismo y siempre tiene que quedar al menos uno activo.
 - **Matrículas:** todas las matrículas, filtradas por curso o alumno. Se pueden cancelar, no borrar.
 - **Estadísticas:** totales, cursos con más matriculados y ocupación de cursos y aulas.
-- **Importar datos:** carga docentes, aulas y cursos desde ficheros JSON (hay ejemplos en la carpeta `db/json`). Importar dos veces lo mismo no duplica nada.
+- **Importar datos:** carga docentes, aulas y cursos desde ficheros JSON (hay ejemplos en la carpeta `datos/json`). Importar dos veces lo mismo no duplica nada.
 
 ![Administración de cursos](img/admin-cursos.jpg)
 

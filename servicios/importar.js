@@ -1,20 +1,17 @@
 const servicioDocentes = require('./docentes');
 const servicioAulas = require('./aulas');
 const servicioCursos = require('./cursos');
-const docentes = require('../datos/docentes');
-const aulas = require('../datos/aulas');
-const cursos = require('../datos/cursos');
-const { errorHttp } = require('../middlewares/errores');
+const { errorHttp } = require('./errores');
 
 const MAXIMO_REGISTROS = 1000;
-const ID_MAXIMO = 4294967295; // INT UNSIGNED
+const ID_MAXIMO = 4294967295;
 
 const TIPOS = [
     {
         clave: 'docentes',
         campoId: 'id_docente',
         validar: servicioDocentes.validarDocente,
-        buscar: docentes.buscarPorId,
+        buscar: servicioDocentes.buscarPorId,
         crear: (registro, id) => servicioDocentes.crear(registro, id),
         editar: (registro, id) => servicioDocentes.editar(id, registro)
     },
@@ -22,7 +19,7 @@ const TIPOS = [
         clave: 'aulas',
         campoId: 'id_aula',
         validar: servicioAulas.validarAula,
-        buscar: aulas.buscarPorId,
+        buscar: servicioAulas.buscarPorId,
         crear: (registro, id) => servicioAulas.crear(registro, id),
         editar: (registro, id) => servicioAulas.editar(String(id), registro)
     },
@@ -30,13 +27,12 @@ const TIPOS = [
         clave: 'cursos',
         campoId: 'id_curso',
         validar: servicioCursos.validarCurso,
-        buscar: cursos.buscarPorId,
+        buscar: servicioCursos.buscarPorId,
         crear: (registro, id) => servicioCursos.crear(registro, id),
         editar: (registro, id) => servicioCursos.editar(String(id), registro)
     }
 ];
 
-// MariaDB da 1/0 y el JSON true/false
 function mismoValor(a, b) {
     const normalizar = (valor) => (typeof valor === 'boolean' ? Number(valor) : valor);
     return normalizar(a) === normalizar(b);
@@ -102,7 +98,6 @@ async function importar(datos) {
     const resumen = { docentes: null, aulas: null, cursos: null };
     const errores = [];
 
-    // de uno en uno: un curso puede necesitar el docente de la línea anterior
     for (const tipo of tiposConDatos) {
         const cuenta = { insertados: 0, actualizados: 0, sinCambios: 0, descartados: 0 };
         const registros = datos[tipo.clave];

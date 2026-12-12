@@ -1,5 +1,4 @@
 const CLAVE_PREFERENCIAS = 'preferencias';
-// copia de la sesión solo para pintar el menú; decide el servidor
 const CLAVE_SESION = 'sesion';
 
 function leerSesion() {
@@ -91,7 +90,6 @@ function leerPreferencias() {
     return preferencias;
 }
 
-// devuelve false si el navegador no deja guardar (modo privado)
 function guardarPreferencias(preferencias) {
     try {
         localStorage.setItem(CLAVE_PREFERENCIAS, JSON.stringify(preferencias));
@@ -155,7 +153,6 @@ function mostrarAlerta(mensaje, tipo = 'danger') {
     }
 }
 
-// si ya hay una abierta devuelve false, para que un doble clic no la ejecute dos veces
 let confirmacionAbierta = false;
 
 function confirmar({ titulo, mensaje, textoBoton = 'Aceptar', tipo = 'primary' }) {

@@ -1,5 +1,3 @@
-// Campo de horario: casillas de días y dos horas. Se guarda como texto: 'Lunes y miércoles 17:00-19:00'
-
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 function partirHorario(texto) {

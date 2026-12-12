@@ -1,20 +1,32 @@
 const fs = require('fs');
 const path = require('path');
-const docentes = require('../datos/docentes');
-const { errorHttp } = require('../middlewares/errores');
+const { pool } = require('../config/database');
+const { errorHttp } = require('./errores');
 
 const LIMITES = { nombre: 100, email: 150, especialidad: 100, telefono: 20 };
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORMATO_TELEFONO = /^[\d\s+()-]+$/;
 
-// la foto solo puede ser un fichero que ya esté en public/img/docentes
 const CARPETA_FOTOS = path.join(__dirname, '..', 'public', 'img', 'docentes');
 const FORMATO_FOTO = /^img\/docentes\/([\w-]+\.(?:png|jpe?g|webp))$/;
+const COLUMNAS_DOCENTE = 'id_docente, nombre, email, especialidad, telefono, foto, activo';
+
+async function buscarPorId(idDocente, conexion = pool) {
+    const docentes = await conexion.query(
+        'SELECT ' + COLUMNAS_DOCENTE + ' FROM docentes WHERE id_docente = ?',
+        [idDocente]
+    );
+    return docentes[0] || null;
+}
 
 async function listarConCursos() {
     const [listaDocentes, cursos] = await Promise.all([
-        docentes.listar(),
-        docentes.listarCursosDeDocentes()
+        pool.query('SELECT ' + COLUMNAS_DOCENTE + ' FROM docentes ORDER BY nombre'),
+        pool.query(
+            `SELECT id_curso, id_docente, nombre, estado
+            FROM cursos
+            ORDER BY nombre`
+        )
     ]);
 
     return listaDocentes.map(docente => ({
@@ -28,7 +40,6 @@ function textoLimpio(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
 
-// existsSync en Windows no distingue mayúsculas
 function fotoValida(foto) {
     const partes = FORMATO_FOTO.exec(foto);
     return partes !== null && fs.readdirSync(CARPETA_FOTOS).includes(partes[1]);
@@ -77,9 +88,12 @@ function validarDocente(datos) {
     return docente;
 }
 
-// se mira antes para dar un mensaje claro; si chocan dos a la vez, lo para la base
 async function guardarSinRepetirEmail(docente, idDocente, guardar) {
-    if (await docentes.existeEmail(docente.email, idDocente)) {
+    const repetidos = await pool.query(
+        'SELECT 1 FROM docentes WHERE email = ? AND id_docente <> ? LIMIT 1',
+        [docente.email, idDocente]
+    );
+    if (repetidos.length > 0) {
         throw errorHttp(409, 'Ya hay otro docente con el correo ' + docente.email + '.');
     }
     try {
@@ -94,7 +108,15 @@ async function guardarSinRepetirEmail(docente, idDocente, guardar) {
 
 async function crear(datos, idImportado = null) {
     const docente = { ...validarDocente(datos), id_docente: idImportado };
-    const id = await guardarSinRepetirEmail(docente, 0, () => docentes.crear(docente));
+    const id = await guardarSinRepetirEmail(docente, 0, async () => {
+        const resultado = await pool.query(
+            `INSERT INTO docentes (id_docente, nombre, email, especialidad, telefono, foto, activo)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [docente.id_docente, docente.nombre, docente.email, docente.especialidad,
+                docente.telefono, docente.foto, docente.activo]
+        );
+        return resultado.insertId;
+    });
     return ver(String(id));
 }
 
@@ -107,24 +129,32 @@ function leerIdDocente(texto) {
 
 async function ver(idTexto) {
     const idDocente = leerIdDocente(idTexto);
-    const docente = await docentes.buscarPorId(idDocente);
+    const docente = await buscarPorId(idDocente);
     if (!docente) {
         throw errorHttp(404, 'No existe ese docente.');
     }
-    return {
-        ...docente,
-        activo: Boolean(docente.activo),
-        cursos: await docentes.listarCursosDeDocente(idDocente)
-    };
+    const cursos = await pool.query(
+        `SELECT id_curso, nombre, estado
+        FROM cursos
+        WHERE id_docente = ?
+        ORDER BY nombre`,
+        [idDocente]
+    );
+    return { ...docente, activo: Boolean(docente.activo), cursos };
 }
 
 async function editar(idTexto, datos) {
     const idDocente = leerIdDocente(idTexto);
     const docente = validarDocente(datos);
-    if (!(await docentes.buscarPorId(idDocente))) {
+    if (!(await buscarPorId(idDocente))) {
         throw errorHttp(404, 'No existe ese docente.');
     }
-    await guardarSinRepetirEmail(docente, idDocente, () => docentes.actualizar(idDocente, docente));
+    await guardarSinRepetirEmail(docente, idDocente, () => pool.query(
+        `UPDATE docentes SET nombre = ?, email = ?, especialidad = ?, telefono = ?, foto = ?, activo = ?
+        WHERE id_docente = ?`,
+        [docente.nombre, docente.email, docente.especialidad, docente.telefono, docente.foto,
+            docente.activo, idDocente]
+    ));
     return ver(String(idDocente));
 }
 
@@ -137,7 +167,8 @@ async function borrar(idTexto) {
     }
 
     try {
-        if (await docentes.borrar(docente.id_docente) === 0) {
+        const resultado = await pool.query('DELETE FROM docentes WHERE id_docente = ?', [docente.id_docente]);
+        if (resultado.affectedRows === 0) {
             throw errorHttp(404, 'No existe ese docente.');
         }
     } catch (error) {
@@ -155,4 +186,4 @@ function listarFotos() {
         .map(fichero => 'img/docentes/' + fichero);
 }
 
-module.exports = { listarConCursos, validarDocente, ver, crear, editar, borrar, listarFotos };
+module.exports = { listarConCursos, validarDocente, buscarPorId, ver, crear, editar, borrar, listarFotos };

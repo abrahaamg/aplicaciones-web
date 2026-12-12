@@ -1,5 +1,3 @@
-// Listados de docentes y aulas (data-listado="docentes" o "aulas" en el contenedor)
-
 const contenedorListado = document.getElementById('listado');
 
 function crearElementoListado(etiqueta, clase, texto) {

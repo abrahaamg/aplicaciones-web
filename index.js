@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const morgan = require('morgan');
 const session = require('express-session');
@@ -23,7 +24,20 @@ app.use(session({
     saveUninitialized: false
 }));
 
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'ejs');
+
 app.use(protegerPaginas);
+
+// Cada página /nombre.html se pinta con su plantilla views/nombre.ejs (y / con index.ejs)
+const PAGINAS = fs.readdirSync(path.join(__dirname, 'views')).map((fichero) => fichero.replace(/\.ejs$/, ''));
+app.get(['/', '/:pagina.html'], (req, res, next) => {
+    const pagina = req.params.pagina || 'index';
+    if (!PAGINAS.includes(pagina)) {
+        return next();
+    }
+    res.render(pagina);
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api', router);

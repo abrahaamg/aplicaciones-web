@@ -179,4 +179,4 @@ Lo único que se mueve a mano es **En curso**. Si se te olvida, el otro no sabe 
 ## 10. Pendiente de decidir
 
 - **Imágenes de cursos y docentes**: de momento se guarda solo la ruta en la base de datos. En los cursos, el servidor solo acepta un fichero que ya exista en `public/img/cursos/` (regla 8 del SQL del profe: nada de rutas elegidas por el cliente).
-- **Borrar docentes/aulas o marcarlos inactivos**: el modelo tiene campo de estado, hay que decidir cuál usamos.
+- **Baja lógica**: cursos, aulas y docentes nunca se borran de la base; "Dar de baja" los pone inactivos y se pueden recuperar.

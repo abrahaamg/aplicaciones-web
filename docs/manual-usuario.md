@@ -28,13 +28,15 @@ Cualquiera puede ver los **cursos**, los **docentes** y las **aulas** desde el m
 
 ## Administración
 
-La opción **Administración** del menú solo aparece con una cuenta de administración. Todo lo que se crea, cambia o borra pide confirmación antes.
+La opción **Administración** del menú solo aparece con una cuenta de administración. Todo lo que se crea, cambia o da de baja pide confirmación antes.
+
+**Dar de baja** no borra nada de la base: el registro se queda guardado, sale en la lista más apagado con la etiqueta **De baja** y se puede recuperar editándolo y poniendo su estado otra vez en activo.
 
 ![Panel de administración](img/admin-panel.jpg)
 
-- **Cursos:** alta, edición y borrado. Las plazas no pueden superar la capacidad del aula. Un curso con matrículas no se borra, se desactiva.
-- **Aulas:** igual que los cursos. Un aula con cursos no se borra, se desactiva.
-- **Docentes:** alta, edición y borrado, con foto a elegir entre las imágenes del proyecto. Un docente con cursos no se borra, se desactiva.
+- **Cursos:** alta, edición y baja. Las plazas no pueden superar la capacidad del aula. Un curso con matrículas activas no se puede dar de baja: antes hay que cancelarlas.
+- **Aulas:** alta, edición y baja. Un aula dada de baja conserva sus cursos, pero no se puede elegir para cursos nuevos.
+- **Docentes:** alta, edición y baja, con foto a elegir entre las imágenes del proyecto. Un docente dado de baja conserva sus cursos, pero no se puede elegir para cursos nuevos.
 - **Usuarios:** lista con buscador por nombre o correo. Se puede editar nombre, correo y rol, y activar o desactivar la cuenta. Un administrador no puede desactivarse a sí mismo y siempre tiene que quedar al menos uno activo.
 - **Matrículas:** todas las matrículas, filtradas por curso o alumno. Se pueden cancelar, no borrar.
 - **Estadísticas:** totales, cursos con más matriculados y ocupación de cursos y aulas.

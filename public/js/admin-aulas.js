@@ -108,7 +108,7 @@ function crearCampo(id, titulo, tipo, valor, obligatorio) {
         campo.rows = 2;
     } else if (tipo === 'select') {
         campo.add(new Option('Activa', 'activa'));
-        campo.add(new Option('Inactiva', 'inactiva'));
+        campo.add(new Option('De baja', 'inactiva'));
     } else {
         campo.type = tipo;
     }
@@ -206,7 +206,7 @@ function crearTarjetaAula(aula) {
     if (aula.estado !== 'activa') {
         const insignia = document.createElement('span');
         insignia.className = 'badge bg-secondary mb-2';
-        insignia.textContent = 'Inactiva';
+        insignia.textContent = 'De baja';
         cuerpo.appendChild(insignia);
     }
 
@@ -231,17 +231,14 @@ function crearTarjetaAula(aula) {
         edicion.primerCampo.focus();
     }));
 
-    const botonBorrar = crearBoton('', 'btn btn-outline-danger ms-2', function () {
-        borrarAula(aula, botonBorrar);
-    });
-    const icono = document.createElement('i');
-    icono.className = 'bi bi-trash';
-    icono.setAttribute('aria-hidden', 'true');
-    const texto = document.createElement('span');
-    texto.className = 'visually-hidden';
-    texto.textContent = 'Borrar ' + aula.nombre;
-    botonBorrar.append(icono, texto);
-    cuerpo.appendChild(botonBorrar);
+    // Lo dado de baja no lleva el botón: ya está de baja (se recupera editando su estado)
+    if (aula.estado === 'activa') {
+        const botonBaja = crearBoton('Dar de baja', 'btn btn-outline-danger ms-2', function () {
+            darDeBajaAula(aula, botonBaja);
+        });
+        botonBaja.setAttribute('aria-label', 'Dar de baja ' + aula.nombre);
+        cuerpo.appendChild(botonBaja);
+    }
 
     return columna;
 }
@@ -306,53 +303,21 @@ async function guardarEdicion(original, campos, boton) {
     }
 }
 
-async function ofrecerDesactivar(aula) {
-    if (aula.estado === 'inactiva') {
-        mostrarAlerta('El aula "' + aula.nombre + '" tiene cursos y no se puede borrar. Ya está desactivada.', 'info');
+// Baja lógica: el aula no se borra de la base, se queda como "De baja" y se puede recuperar.
+// Si se da algún curso activo en ella no se puede (el servidor también lo comprueba).
+async function darDeBajaAula(aula, boton) {
+    const activos = aula.cursos.filter(function (c) { return c.estado === 'activo'; }).length;
+    if (activos > 0) {
+        mostrarAlerta('En el aula "' + aula.nombre + '" se dan ' + activos +
+            ' cursos activos: no se puede dar de baja hasta darlos de baja o cambiarlos de aula.', 'warning');
         return;
     }
 
     const seguro = await confirmar({
-        titulo: 'No se puede borrar',
-        mensaje: 'El aula "' + aula.nombre + '" tiene cursos (aunque estén inactivos) y no se puede borrar. ' +
-            '¿Quieres desactivarla? Seguirá guardada, pero no se podrá elegir para cursos nuevos.',
-        textoBoton: 'Desactivar',
-        tipo: 'warning'
-    });
-    if (!seguro) return;
-
-    try {
-        const actual = await pedirApi('/api/aulas/' + aula.id_aula);
-        await pedirApi('/api/aulas/' + aula.id_aula, {
-            metodo: 'PUT',
-            datos: {
-                nombre: actual.nombre,
-                edificio: actual.edificio,
-                planta: actual.planta,
-                capacidad: actual.capacidad,
-                equipamiento: actual.equipamiento,
-                estado: 'inactiva'
-            }
-        });
-    } catch {
-        await recargarAulas();
-        return;
-    }
-
-    mostrarAlerta('Aula "' + aula.nombre + '" desactivada.', 'success');
-    await recargarAulas();
-}
-
-async function borrarAula(aula, boton) {
-    if (aula.cursos.length > 0) {
-        await ofrecerDesactivar(aula);
-        return;
-    }
-
-    const seguro = await confirmar({
-        titulo: 'Borrar aula',
-        mensaje: '¿Seguro que quieres borrar el aula "' + aula.nombre + '"? No se puede deshacer.',
-        textoBoton: 'Borrar',
+        titulo: 'Dar de baja el aula',
+        mensaje: '¿Dar de baja el aula "' + aula.nombre + '"? No se podrá elegir para cursos nuevos, pero no se borra: ' +
+            'se queda guardada y se puede recuperar.',
+        textoBoton: 'Dar de baja',
         tipo: 'danger'
     });
     if (!seguro) return;
@@ -368,7 +333,7 @@ async function borrarAula(aula, boton) {
         return;
     }
 
-    mostrarAlerta('Aula "' + aula.nombre + '" borrada.', 'success');
+    mostrarAlerta('Aula "' + aula.nombre + '" dada de baja.', 'success');
     await recargarAulas();
 }
 
@@ -418,3 +383,4 @@ async function iniciarAdministracionAulas() {
 if (formularioAula && accesoPermitido) {
     iniciarAdministracionAulas();
 }
+

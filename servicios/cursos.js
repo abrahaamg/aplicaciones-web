@@ -143,7 +143,7 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
         throw errorHttp(400, 'El horario es obligatorio.');
     }
 
-    const docente = await docentes.buscarPorId(curso.id_docente, conexion);
+    const docente = await docentes.buscarPorId(curso.id_docente, conexion, true);
     const aula = await aulas.buscarPorId(curso.id_aula, conexion, true);
     const repetido = await existeNombre(curso.nombre, idCurso, conexion);
 
@@ -156,10 +156,12 @@ async function comprobarReglas(curso, actual, idCurso, conexion) {
     if (repetido) {
         throw errorHttp(409, 'Ya existe un curso con el nombre "' + curso.nombre + '".');
     }
-    if (cambia('id_docente') && !docente.activo) {
+    // Un curso activo no puede tener un docente o un aula de baja (tampoco al reactivarlo)
+    const reactiva = curso.estado === 'activo' && cambia('estado');
+    if ((cambia('id_docente') || reactiva) && !docente.activo) {
         throw errorHttp(409, docente.nombre + ' está dado de baja: elige otro docente.');
     }
-    if (cambia('id_aula') && aula.estado !== 'activa') {
+    if ((cambia('id_aula') || reactiva) && aula.estado !== 'activa') {
         throw errorHttp(409, 'El aula ' + aula.nombre + ' está inactiva: elige otra.');
     }
     if ((cambia('id_aula') || cambia('plazas')) && curso.plazas > aula.capacidad) {
@@ -216,7 +218,7 @@ async function editar(idTexto, datos) {
 
     await avisarSiChocan(enTransaccion(async (conexion) => {
         const filas = await conexion.query(
-            `SELECT id_curso, id_docente, id_aula, descripcion, fecha_inicio, horario, plazas
+            `SELECT id_curso, id_docente, id_aula, descripcion, fecha_inicio, horario, plazas, estado
             FROM cursos WHERE id_curso = ? FOR UPDATE`,
             [idCurso]
         );
@@ -229,6 +231,9 @@ async function editar(idTexto, datos) {
             throw errorHttp(404, 'No existe ese curso.');
         }
         await comprobarReglas(curso, actual, idCurso, conexion);
+        if (curso.estado === 'inactivo' && Number(activas) > 0) {
+            throw errorHttp(409, mensajeConMatriculas(activas));
+        }
         if (curso.plazas < Number(activas)) {
             throw errorHttp(409, 'El curso ya tiene ' + activas +
                 ' matrículas activas: no puede tener menos plazas.');
@@ -246,25 +251,30 @@ async function editar(idTexto, datos) {
     return buscarPorId(idCurso);
 }
 
-const MENSAJE_CON_MATRICULAS = 'Este curso tiene matrículas (aunque estén canceladas) y no se puede borrar. Puedes desactivarlo.';
-
-async function borrar(idTexto) {
-    const curso = await ver(idTexto);
-    if (curso.matriculas_total > 0) {
-        throw errorHttp(409, MENSAJE_CON_MATRICULAS);
-    }
-
-    try {
-        const resultado = await pool.query('DELETE FROM cursos WHERE id_curso = ?', [curso.id_curso]);
-        if (resultado.affectedRows === 0) {
-            throw errorHttp(404, 'No existe ese curso.');
-        }
-    } catch (error) {
-        if (error.errno === 1451) {
-            throw errorHttp(409, MENSAJE_CON_MATRICULAS);
-        }
-        throw error;
-    }
+// Dar de baja es una baja lógica: el curso se queda en la base como inactivo (se puede recuperar).
+// Con matrículas activas no se puede: antes hay que cancelarlas.
+function mensajeConMatriculas(activas) {
+    return 'El curso tiene ' + activas + ' matrículas activas: no se puede dar de baja hasta cancelarlas.';
 }
 
-module.exports = { listar, buscarPorId, ver, crear, editar, borrar, validarCurso };
+async function darDeBaja(idTexto) {
+    const idCurso = leerIdCurso(idTexto);
+
+    // Con el curso bloqueado nadie se matricula entre contar las matrículas y darlo de baja
+    await enTransaccion(async (conexion) => {
+        const filas = await conexion.query('SELECT id_curso FROM cursos WHERE id_curso = ? FOR UPDATE', [idCurso]);
+        if (filas.length === 0) {
+            throw errorHttp(404, 'No existe ese curso.');
+        }
+        const [{ activas }] = await conexion.query(
+            `SELECT COUNT(*) AS activas FROM matriculas WHERE id_curso = ? AND estado = 'activa'`,
+            [idCurso]
+        );
+        if (Number(activas) > 0) {
+            throw errorHttp(409, mensajeConMatriculas(activas));
+        }
+        await conexion.query("UPDATE cursos SET estado = 'inactivo' WHERE id_curso = ?", [idCurso]);
+    });
+}
+
+module.exports = { listar, buscarPorId, ver, crear, editar, darDeBaja, validarCurso };

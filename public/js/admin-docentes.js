@@ -135,7 +135,7 @@ function crearTarjeta(docente) {
     if (!docente.activo) {
         const insignia = document.createElement('span');
         insignia.className = 'badge bg-secondary mb-2';
-        insignia.textContent = 'Inactivo';
+        insignia.textContent = 'De baja';
         cuerpo.appendChild(insignia);
     }
 
@@ -155,17 +155,14 @@ function crearTarjeta(docente) {
 
     cuerpo.appendChild(crearBoton('Editar', 'btn btn-primary', function () { abrirFormulario(docente); }));
 
-    const botonBorrar = crearBoton('', 'btn btn-outline-danger ms-2', function () {
-        borrarDocente(docente, botonBorrar);
-    });
-    const icono = document.createElement('i');
-    icono.className = 'bi bi-trash';
-    icono.setAttribute('aria-hidden', 'true');
-    const texto = document.createElement('span');
-    texto.className = 'visually-hidden';
-    texto.textContent = 'Borrar ' + docente.nombre;
-    botonBorrar.append(icono, texto);
-    cuerpo.appendChild(botonBorrar);
+    // Lo dado de baja no lleva el botón: ya está de baja (se recupera editando su estado)
+    if (docente.activo) {
+        const botonBaja = crearBoton('Dar de baja', 'btn btn-outline-danger ms-2', function () {
+            darDeBajaDocente(docente, botonBaja);
+        });
+        botonBaja.setAttribute('aria-label', 'Dar de baja ' + docente.nombre);
+        cuerpo.appendChild(botonBaja);
+    }
 
     tarjeta.appendChild(cuerpo);
     columna.appendChild(tarjeta);
@@ -225,46 +222,21 @@ async function guardar(event) {
     await recargarDocentes();
 }
 
-async function ofrecerDesactivar(docente) {
-    if (!docente.activo) {
-        mostrarAlerta('El docente "' + docente.nombre + '" tiene cursos y no se puede borrar. Ya está desactivado.', 'info');
+// Baja lógica: el docente no se borra de la base, se queda como "De baja" y se puede recuperar.
+// Si imparte algún curso activo no se puede (el servidor también lo comprueba).
+async function darDeBajaDocente(docente, boton) {
+    const activos = docente.cursos.filter(function (c) { return c.estado === 'activo'; }).length;
+    if (activos > 0) {
+        mostrarAlerta(docente.nombre + ' imparte ' + activos +
+            ' cursos activos: no se puede dar de baja hasta darlos de baja o cambiarles el docente.', 'warning');
         return;
     }
 
     const seguro = await confirmar({
-        titulo: 'No se puede borrar',
-        mensaje: 'El docente "' + docente.nombre + '" tiene cursos (aunque estén inactivos) y no se puede borrar. ' +
-            '¿Quieres desactivarlo? Seguirá guardado, pero no se podrá elegir para cursos nuevos.',
-        textoBoton: 'Desactivar',
-        tipo: 'warning'
-    });
-    if (!seguro) return;
-
-    try {
-        const actual = await pedirApi('/api/docentes/' + docente.id_docente);
-        await pedirApi('/api/docentes/' + docente.id_docente, {
-            metodo: 'PUT',
-            datos: { ...actual, activo: false }
-        });
-    } catch {
-        await recargarDocentes();
-        return;
-    }
-
-    mostrarAlerta('Docente "' + docente.nombre + '" desactivado.', 'success');
-    await recargarDocentes();
-}
-
-async function borrarDocente(docente, boton) {
-    if (docente.cursos.length > 0) {
-        await ofrecerDesactivar(docente);
-        return;
-    }
-
-    const seguro = await confirmar({
-        titulo: 'Borrar docente',
-        mensaje: '¿Seguro que quieres borrar al docente "' + docente.nombre + '"? No se puede deshacer.',
-        textoBoton: 'Borrar',
+        titulo: 'Dar de baja al docente',
+        mensaje: '¿Dar de baja a "' + docente.nombre + '"? No se podrá elegir para cursos nuevos, pero no se borra: ' +
+            'se queda guardado y se puede recuperar.',
+        textoBoton: 'Dar de baja',
         tipo: 'danger'
     });
     if (!seguro) return;
@@ -281,7 +253,7 @@ async function borrarDocente(docente, boton) {
     }
 
     if (editando && editando.id_docente === docente.id_docente) cerrarFormulario();
-    mostrarAlerta('Docente "' + docente.nombre + '" borrado.', 'success');
+    mostrarAlerta('Docente "' + docente.nombre + '" dado de baja.', 'success');
     await recargarDocentes();
 }
 
@@ -309,3 +281,4 @@ async function iniciarAdministracionDocentes() {
 if (formulario && accesoPermitido) {
     iniciarAdministracionDocentes();
 }
+

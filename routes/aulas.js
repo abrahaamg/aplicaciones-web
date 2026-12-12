@@ -36,10 +36,11 @@ router.put('/:id', exigirAdmin, async (req, res, next) => {
     }
 });
 
+// DELETE no borra la fila: hace una baja lógica (estado inactivo) y se puede recuperar
 router.delete('/:id', exigirAdmin, async (req, res, next) => {
     try {
-        await servicioAulas.borrar(req.params.id);
-        res.json({ mensaje: 'Aula borrada.' });
+        await servicioAulas.darDeBaja(req.params.id);
+        res.json({ mensaje: 'Aula dada de baja.' });
     } catch (error) {
         next(error);
     }

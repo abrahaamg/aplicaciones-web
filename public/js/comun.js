@@ -265,3 +265,16 @@ async function pedirApi(url, { metodo = 'GET', datos } = {}) {
 
     return cuerpo;
 }
+
+// Descarga una lista como fichero JSON (mismo formato que la importación de datos/json).
+// Se genera en el navegador: un Blob y un enlace de descarga.
+function exportarJson(nombreFichero, lista) {
+    const blob = new Blob([JSON.stringify(lista, null, 4)], { type: 'application/json' });
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = nombreFichero;
+    document.body.append(enlace);
+    enlace.click();
+    enlace.remove();
+    URL.revokeObjectURL(enlace.href);
+}

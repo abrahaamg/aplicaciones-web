@@ -176,6 +176,9 @@ async function editar(idTexto, datos) {
             throw errorHttp(404, 'No existe esa aula.');
         }
         await comprobarNombre(aula, idAula, conexion);
+        if (aula.estado === 'inactiva' && actual.estado !== 'inactiva') {
+            comprobarSinCursosActivos(cursosDelAula);
+        }
         const mayor = cursosDelAula[0];
         if (mayor && aula.capacidad < mayor.plazas) {
             throw errorHttp(409, 'El curso "' + mayor.nombre + '" de esta aula tiene ' + mayor.plazas +
@@ -192,25 +195,26 @@ async function editar(idTexto, datos) {
     return ver(String(idAula));
 }
 
-const MENSAJE_CON_CURSOS = 'Esta aula tiene cursos (aunque estén inactivos) y no se puede borrar. Puedes desactivarla.';
-
-async function borrar(idTexto) {
-    const aula = await ver(idTexto);
-    if (aula.cursos.length > 0) {
-        throw errorHttp(409, MENSAJE_CON_CURSOS);
-    }
-
-    try {
-        const resultado = await pool.query('DELETE FROM aulas WHERE id_aula = ?', [aula.id_aula]);
-        if (resultado.affectedRows === 0) {
-            throw errorHttp(404, 'No existe esa aula.');
-        }
-    } catch (error) {
-        if (error.errno === 1451) {
-            throw errorHttp(409, MENSAJE_CON_CURSOS);
-        }
-        throw error;
+// Un aula donde se da algún curso activo no se puede dar de baja (los cursos de baja no cuentan)
+function comprobarSinCursosActivos(cursosDelAula) {
+    const activos = cursosDelAula.filter((curso) => curso.estado === 'activo').length;
+    if (activos > 0) {
+        throw errorHttp(409, 'En esta aula se dan ' + activos +
+            ' cursos activos: no se puede dar de baja hasta darlos de baja o cambiarlos de aula.');
     }
 }
 
-module.exports = { listarConCursos, validarAula, buscarPorId, ver, crear, editar, borrar };
+// Dar de baja es una baja lógica: el aula se queda en la base como inactiva (se puede recuperar).
+// Va con las aulas bloqueadas (enExclusiva) y sus cursos también: nadie pone un curso en ella entretanto.
+async function darDeBaja(idTexto) {
+    const idAula = leerIdAula(idTexto);
+    await avisarSiChocan(enExclusiva(async (conexion) => {
+        if (!(await buscarPorId(idAula, conexion))) {
+            throw errorHttp(404, 'No existe esa aula.');
+        }
+        comprobarSinCursosActivos(await listarCursosDeAula(idAula, conexion, true));
+        await conexion.query("UPDATE aulas SET estado = 'inactiva' WHERE id_aula = ?", [idAula]);
+    }));
+}
+
+module.exports = { listarConCursos, validarAula, buscarPorId, ver, crear, editar, darDeBaja };

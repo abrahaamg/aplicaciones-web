@@ -409,16 +409,6 @@ a {
     line-height: 1.2;
 }
 
-.panel-dev {
-    position: fixed;
-    bottom: 1rem;
-    left: 1rem;
-    z-index: 1080;
-    width: 13rem;
-    background-color: var(--color-fondo);
-    color: var(--color-texto);
-}
-
 .btn-primary {
     background-color: var(--color-principal-oscuro);
     border-color: var(--color-principal-oscuro);

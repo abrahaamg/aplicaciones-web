@@ -11,9 +11,10 @@ const CARPETA_FOTOS = path.join(__dirname, '..', 'public', 'img', 'docentes');
 const FORMATO_FOTO = /^img\/docentes\/([\w-]+\.(?:png|jpe?g|webp))$/;
 const COLUMNAS_DOCENTE = 'id_docente, nombre, email, especialidad, telefono, foto, activo';
 
-async function buscarPorId(idDocente, conexion = pool) {
+// bloquear: dentro de una transacción, que nadie lo dé de baja hasta que acabe
+async function buscarPorId(idDocente, conexion = pool, bloquear = false) {
     const docentes = await conexion.query(
-        'SELECT ' + COLUMNAS_DOCENTE + ' FROM docentes WHERE id_docente = ?',
+        'SELECT ' + COLUMNAS_DOCENTE + ' FROM docentes WHERE id_docente = ?' + (bloquear ? ' LOCK IN SHARE MODE' : ''),
         [idDocente]
     );
     return docentes[0] || null;
@@ -146,8 +147,12 @@ async function ver(idTexto) {
 async function editar(idTexto, datos) {
     const idDocente = leerIdDocente(idTexto);
     const docente = validarDocente(datos);
-    if (!(await buscarPorId(idDocente))) {
+    const actual = await buscarPorId(idDocente);
+    if (!actual) {
         throw errorHttp(404, 'No existe ese docente.');
+    }
+    if (!docente.activo && actual.activo) {
+        await comprobarSinCursosActivos(idDocente);
     }
     await guardarSinRepetirEmail(docente, idDocente, () => pool.query(
         `UPDATE docentes SET nombre = ?, email = ?, especialidad = ?, telefono = ?, foto = ?, activo = ?
@@ -158,24 +163,41 @@ async function editar(idTexto, datos) {
     return ver(String(idDocente));
 }
 
-const MENSAJE_CON_CURSOS = 'Este docente tiene cursos (aunque estén inactivos) y no se puede borrar. Puedes desactivarlo.';
-
-async function borrar(idTexto) {
-    const docente = await ver(idTexto);
-    if (docente.cursos.length > 0) {
-        throw errorHttp(409, MENSAJE_CON_CURSOS);
+// Un docente que imparte algún curso activo no se puede dar de baja (los cursos de baja no cuentan)
+async function comprobarSinCursosActivos(idDocente, conexion = pool) {
+    const [{ activos }] = await conexion.query(
+        "SELECT COUNT(*) AS activos FROM cursos WHERE id_docente = ? AND estado = 'activo'",
+        [idDocente]
+    );
+    if (Number(activos) > 0) {
+        throw errorHttp(409, 'Imparte ' + activos +
+            ' cursos activos: no se puede dar de baja hasta darlos de baja o cambiarles el docente.');
     }
+}
 
+// Dar de baja es una baja lógica: el docente se queda en la base como inactivo (se puede recuperar).
+// Con el docente bloqueado (FOR UPDATE) nadie le asigna un curso entre comprobar y darlo de baja.
+async function darDeBaja(idTexto) {
+    const idDocente = leerIdDocente(idTexto);
+    const conexion = await pool.getConnection();
     try {
-        const resultado = await pool.query('DELETE FROM docentes WHERE id_docente = ?', [docente.id_docente]);
-        if (resultado.affectedRows === 0) {
+        await conexion.beginTransaction();
+        const filas = await conexion.query('SELECT id_docente FROM docentes WHERE id_docente = ? FOR UPDATE', [idDocente]);
+        if (filas.length === 0) {
             throw errorHttp(404, 'No existe ese docente.');
         }
+        await comprobarSinCursosActivos(idDocente, conexion);
+        await conexion.query('UPDATE docentes SET activo = FALSE WHERE id_docente = ?', [idDocente]);
+        await conexion.commit();
     } catch (error) {
-        if (error.errno === 1451) {
-            throw errorHttp(409, MENSAJE_CON_CURSOS);
+        await conexion.rollback();
+        // 1213: a la vez otro administrador le estaba asignando un curso y MariaDB ha deshecho este cambio
+        if (error.errno === 1213) {
+            throw errorHttp(409, 'Otro administrador estaba cambiando lo mismo a la vez. Inténtalo de nuevo.');
         }
         throw error;
+    } finally {
+        conexion.release();
     }
 }
 
@@ -186,4 +208,4 @@ function listarFotos() {
         .map(fichero => 'img/docentes/' + fichero);
 }
 
-module.exports = { listarConCursos, validarDocente, buscarPorId, ver, crear, editar, borrar, listarFotos };
+module.exports = { listarConCursos, validarDocente, buscarPorId, ver, crear, editar, darDeBaja, listarFotos };

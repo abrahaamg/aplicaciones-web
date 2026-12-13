@@ -108,21 +108,6 @@ function prepararPanelAccesibilidad() {
     });
 }
 
-function cargarModoDev() {
-    const parametro = new URLSearchParams(location.search).get('dev');
-    try {
-        if (parametro === '1') localStorage.setItem('dev', '1');
-        if (parametro === '0') localStorage.removeItem('dev');
-        if (localStorage.getItem('dev') !== '1') return;
-    } catch {
-        return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'js/dev.js';
-    document.body.append(script);
-}
-
 cargarComponente('navbar', 'components/navbar.html').then(async function (cargado) {
     if (!cargado) return;
     marcarPaginaActual();
@@ -133,4 +118,3 @@ cargarComponente('navbar', 'components/navbar.html').then(async function (cargad
     mostrarEnlacesDeSesion();
 });
 cargarComponente('footer', 'components/footer.html');
-cargarModoDev();

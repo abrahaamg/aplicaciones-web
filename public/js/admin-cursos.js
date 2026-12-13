@@ -148,21 +148,6 @@ function datosParaApi(valores) {
     };
 }
 
-function datosDeCurso(curso) {
-    return {
-        nombre: curso.nombre,
-        descripcion: curso.descripcion,
-        id_docente: curso.id_docente,
-        id_aula: curso.id_aula,
-        fecha_inicio: curso.fecha_inicio,
-        fecha_fin: curso.fecha_fin,
-        horario: curso.horario,
-        plazas: curso.plazas,
-        imagen: curso.imagen || '',
-        estado: curso.estado
-    };
-}
-
 function crearCampo(id, titulo, tipo, valor, opciones = [], mensajeError = '') {
     const contenedor = document.createElement('div');
     contenedor.className = 'mb-3';
@@ -249,7 +234,7 @@ function crearTarjetaEdicion(curso) {
         estado: ['Estado', 'select', curso.estado,
             [
                 { value: 'activo', texto: 'Activo' },
-                { value: 'inactivo', texto: 'Inactivo' }
+                { value: 'inactivo', texto: 'De baja' }
             ],
             'Selecciona un estado.']
     };
@@ -306,7 +291,7 @@ function crearTarjetaCurso(curso) {
         contenido.parentElement.classList.add('tarjeta-inactiva');
         const insignia = document.createElement('span');
         insignia.className = 'badge bg-secondary mb-2';
-        insignia.textContent = 'Inactivo';
+        insignia.textContent = 'De baja';
         contenido.appendChild(insignia);
     }
 
@@ -336,17 +321,14 @@ function crearTarjetaCurso(curso) {
         tarjeta.replaceWith(crearTarjetaEdicion(curso));
     }));
 
-    const botonBorrar = crearBoton('', 'btn btn-outline-danger ms-2', function () {
-        borrarCurso(curso, botonBorrar);
-    });
-    const icono = document.createElement('i');
-    icono.className = 'bi bi-trash';
-    icono.setAttribute('aria-hidden', 'true');
-    const textoBorrar = document.createElement('span');
-    textoBorrar.className = 'visually-hidden';
-    textoBorrar.textContent = 'Borrar ' + curso.nombre;
-    botonBorrar.append(icono, textoBorrar);
-    contenido.appendChild(botonBorrar);
+    // Lo dado de baja no lleva el botón: ya está de baja (se recupera editando su estado)
+    if (curso.estado === 'activo') {
+        const botonBaja = crearBoton('Dar de baja', 'btn btn-outline-danger ms-2', function () {
+            darDeBajaCurso(curso, botonBaja);
+        });
+        botonBaja.setAttribute('aria-label', 'Dar de baja ' + curso.nombre);
+        contenido.appendChild(botonBaja);
+    }
 
     return tarjeta;
 }
@@ -413,45 +395,20 @@ async function guardarEdicion(original, campos, boton) {
     }
 }
 
-async function ofrecerDesactivar(curso) {
-    if (curso.estado === 'inactivo') {
-        mostrarAlerta('El curso "' + curso.nombre + '" tiene matrículas y no se puede borrar. Ya está desactivado.', 'info');
+// Baja lógica: el curso no se borra de la base, se queda como "De baja" y se puede recuperar.
+// Con matrículas activas no se puede (el servidor también lo comprueba).
+async function darDeBajaCurso(curso, boton) {
+    if (curso.matriculas_activas > 0) {
+        mostrarAlerta('El curso "' + curso.nombre + '" tiene ' + curso.matriculas_activas +
+            ' matrículas activas: no se puede dar de baja hasta cancelarlas.', 'warning');
         return;
     }
 
     const seguro = await confirmar({
-        titulo: 'No se puede borrar',
-        mensaje: 'El curso "' + curso.nombre + '" tiene matrículas (aunque estén canceladas) y no se puede borrar. ' +
-            '¿Quieres desactivarlo? Seguirá guardado, pero no estará abierto.',
-        textoBoton: 'Desactivar',
-        tipo: 'warning'
-    });
-    if (!seguro) return;
-
-    try {
-        const actual = await pedirApi('/api/cursos/' + curso.id_curso);
-        await pedirApi('/api/cursos/' + curso.id_curso, {
-            metodo: 'PUT',
-            datos: { ...datosDeCurso(actual), estado: 'inactivo' }
-        });
-    } catch {
-        return;
-    }
-
-    mostrarAlerta('Curso "' + curso.nombre + '" desactivado.', 'success');
-    await recargarCursos();
-}
-
-async function borrarCurso(curso, boton) {
-    if (curso.matriculas_total > 0) {
-        await ofrecerDesactivar(curso);
-        return;
-    }
-
-    const seguro = await confirmar({
-        titulo: 'Borrar curso',
-        mensaje: '¿Seguro que quieres borrar el curso "' + curso.nombre + '"? No se puede deshacer.',
-        textoBoton: 'Borrar',
+        titulo: 'Dar de baja el curso',
+        mensaje: '¿Dar de baja el curso "' + curso.nombre + '"? Dejará de estar disponible, pero no se borra: ' +
+            'se queda guardado y se puede recuperar.',
+        textoBoton: 'Dar de baja',
         tipo: 'danger'
     });
     if (!seguro) return;
@@ -467,7 +424,7 @@ async function borrarCurso(curso, boton) {
         return;
     }
 
-    mostrarAlerta('Curso "' + curso.nombre + '" borrado.', 'success');
+    mostrarAlerta('Curso "' + curso.nombre + '" dado de baja.', 'success');
     await recargarCursos();
 }
 
@@ -533,3 +490,4 @@ async function iniciarAdministracion() {
 if (formularioCurso && accesoPermitido) {
     iniciarAdministracion();
 }
+

@@ -16,7 +16,7 @@ function mostrarNoEncontrado() {
     const titulo = document.createElement('h1');
     titulo.textContent = 'Curso no encontrado';
     const texto = document.createElement('p');
-    texto.textContent = 'Este curso no existe o se ha borrado.';
+    texto.textContent = 'Este curso no existe.';
     contenedorDetalle.replaceChildren(titulo, texto);
 }
 

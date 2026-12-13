@@ -1,4 +1,4 @@
-const { pool } = require('../config/database');
+const { pool } = require('../datos/database');
 const { errorHttp } = require('./errores');
 
 const LIMITE_NOMBRE = 100;

@@ -11,7 +11,7 @@ aplicaciones-web/
 ├── index.js              arranque de Express
 ├── package.json
 ├── README.md             manual de instalación (entregable)
-├── config/database.js    conexión a MariaDB (mariadb, .env) [bloque backend]
+├── datos/database.js     conexión a MariaDB (mariadb, .env) [bloque backend]
 ├── routes/               recibe la petición, controla el acceso (acceso.js) y la pasa al servicio [bloque backend]
 ├── servicios/            valida datos, aplica las reglas y hace las consultas SQL [bloque backend]
 ├── datos/aw_practica.sql script oficial del profe, no se toca
@@ -34,7 +34,7 @@ Las carpetas marcadas `[bloque backend]` **no se crean hasta que toque**. No dej
 | 1. HTML + CSS | Páginas estáticas con Bootstrap. Navbar y footer en `components/`, cargados por `js/components.js`. | `public/*.html`, `public/components/`, `public/css/estilos.css` |
 | 2. JS + DOM + formularios | Validación, eventos, accesibilidad, LocalStorage. | `public/js/<pagina>.js`, `public/js/comun.js` |
 | 3. Fetch + JSON | Los datos se leen de JSON con `fetch`. | `public/js/` |
-| 4. Backend | Express + MariaDB. Las páginas siguen en `public/` y piden los datos con `fetch` a la API (`/api/...`), que contesta en JSON. | `routes/`, `servicios/`, `config/` |
+| 4. Backend | Express + MariaDB. Las páginas siguen en `public/` y piden los datos con `fetch` a la API (`/api/...`), que contesta en JSON. | `routes/`, `servicios/`, `datos/` |
 
 ## 2. Nombres e idioma
 

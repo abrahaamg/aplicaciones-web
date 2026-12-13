@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const morgan = require('morgan');
 const session = require('express-session');
-const { comprobarConexion } = require('./config/database');
+const { comprobarConexion } = require('./datos/database');
 const { router, noEncontrado, manejarErrores } = require('./routes');
 const { protegerPaginas } = require('./routes/acceso');
 

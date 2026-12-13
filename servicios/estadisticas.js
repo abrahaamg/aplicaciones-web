@@ -1,4 +1,4 @@
-const { pool } = require('../config/database');
+const { pool } = require('../datos/database');
 
 async function obtener() {
     const [[totales], cursos, aulas] = await Promise.all([
